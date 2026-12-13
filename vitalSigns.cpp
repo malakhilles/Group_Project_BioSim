@@ -10,7 +10,7 @@ float heartRate = 0.0;
 float oxygenSat = 0.0;
 float cumulBL = 0.0;
 
-void vitalSigns(float systolicBP, float heartRate, float oxygenSat, float cumulBL) {
+void vitalSigns(float &systolicBP, float &heartRate, float &oxygenSat, float &cumulBL) {
 
 
     cout << "As part of procedure, we must measure your vitals\n\n" << endl;

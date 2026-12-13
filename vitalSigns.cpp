@@ -6,24 +6,23 @@ using namespace std;
 
 void vitalSigns(){
 
-    //Initalize required data for each new patient
-    float systolicBP{0}; // in mm Hg
-    float heartrate{0}; // in beats per minute
-    float ox_satur{0}; // as a percentage; value range is [0,1]
-    float total_BL{0};
+    // initalize all data for each patient
+    float systolicBP = 0.0;
+    float heartRate = 0.0;
+    float oxygenSat = 0.0;
+    float cumulBL = 0.0;
 
     cout << "As part of procedure, we must measure your vitals\n\n" << endl;
     cout << "Measuring systolic blood pressure...\n\n" << endl;
     
-    std::string systolicBP;
-    std::getline(std::cin, systolicBP); // Safely grab the whole line from the user
+    cout << "Please enter your systolic blood pressure (mmHg): ";
+   cin >> systolicBP; // Safely grab the whole line from the user
     while (systolicBP < 0 || systolicBP > 300){
         cout << "Error; Measured value is unrealistic. Please remeasure." << endl;
-        std::string systolicBP;
-        std::getline(std::cin, systolicBP);
+        cin >> systolicBP;
     }
 
-    std::istringstream iss(systolicBP); // Load it into a stringstream to inspect/parse it
+    istringstream iss1(systolicBP); // Load it into a stringstream to inspect/parse it
 
     if (systolicBP >= 90 && systolicBP <= 120){
         cout << "Patient's blood pressure is sufficient" << endl;
@@ -35,17 +34,25 @@ void vitalSigns(){
         cout << "Patient is entering shock!" << endl;
     }
 
-    std::string heartrate;
-    std::getLine(std::cin, heartrate);
-    while (heartrate < 30 || heartrate > 300){
+    cin >> heartRate;
+    while (heartRate < 30 || heartRate > 300){
         cout << "Error; Measured value is unrealistic. Please remeasure." << endl;
-        std::string heartrate;
-        std::getline(std::cin, heartrate);
+        cin >> heartRate;
     }
 
-    std::istringstream iss(heartrate);
+    std::istringstream iss2(heartRate); // Load it into a stringstream to inspect/parse it
 
-    
+    if (heartRate >= 60 && heartRate <= 100){
+        cout << "Patient's heart rate is sufficient" << endl;
+    }
+    else if (heartRate > 100 && heartRate < 120){
+        cout << "Patient is entering critical territory, We MUST act quick!" << endl;
+    }
+    else if (heartRate >= 120){
+        cout << "Patient is entering shock!" << endl;
+    }
+
+
 
 
 

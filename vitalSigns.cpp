@@ -20,8 +20,13 @@ void vitalSigns::getsysBP(float systolicBP){
     
 
     while (systolicBP < 0 || systolicBP > 300){
+<<<<<<< HEAD
         cout << "Error; Measured value is unrealistic. Please remeasure." << endl;
         cin >> systolicBP; //change based on surgerystep functions
+=======
+        cout << "Error: Measured value is unrealistic. Please remeasure." << endl;
+        cin >> systolicBP;
+>>>>>>> e0b3674e640cc9f734c7bc93616daa53d4b96fde
     }
 
     if (systolicBP >= 90 && systolicBP <= 120){
@@ -88,7 +93,7 @@ void vitalSigns::get_cumulBL(float cumulBL){
     cin >> cumulBL; //change based on surgerystep functions
 
     while (cumulBL < 0 || cumulBL > 5000){
-        cout << "Error; Measured value is unrealistic as human's have around 5 liters of blood. Please remeasure." << endl;
+        cout << "Error: Measured value is unrealistic as human's have around 5 liters of blood. Please remeasure." << endl;
         cin >> cumulBL;
     }
 
@@ -103,7 +108,11 @@ void vitalSigns::get_cumulBL(float cumulBL){
     }
 
     this->cumulBL = cumulBL;
+<<<<<<< HEAD
 }    
+=======
+}
+>>>>>>> e0b3674e640cc9f734c7bc93616daa53d4b96fde
 
 void vitalSigns::measureVitals() {
 

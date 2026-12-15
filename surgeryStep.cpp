@@ -1,302 +1,339 @@
-#include <iostream>
-#include <string>
-using namespace std;
+// surgeryStep.cpp
+// The QUESTION BOOK of the game: every step, every choice and its effect.
+// Nothing here runs the game. surgery.cpp reads this data and applies the rules.
+//
+// Numbers are written as VitalDelta { BP, HR, SpO2, blood loss in mL }.
+// Example: {-15, 0, 0, 250} means BP drops by 15 and the patient loses 250 mL of blood.
 
-int getChoice() {
-    int choice = 0;
-    cout << "Enter your choice (1-3): ";
-    cin >> choice;
-    while (choice < 1 || choice > 3) {
-        cout << "Invalid choice. Please enter a number between 1 and 3: ";
-        cin >> choice;
-    }
-    return choice;
+#include "surgeryStep.h"
+#include <stdexcept>
+
+// =====================================================================
+// SurgeryStep class
+// =====================================================================
+
+SurgeryStep::SurgeryStep(const std::string& id, const std::string& title,
+                         const std::string& scenario, const std::string& ascii,
+                         const std::string& hint,
+                         const Option& option1, const Option& option2, const Option& option3)
+    : id(id), title(title), scenario(scenario), ascii(ascii), hint(hint) {
+    options[0] = option1;
+    options[1] = option2;
+    options[2] = option3;
 }
 
-//check if patient vitalsignals are within normal range
-bool PatientVitalsignals(float systolicBP, float heartRate, float oxygenSat, float cumulBL){
-    if (systolicBP <= 60 || heartRate > 180 || heartRate == 0 || oxygenSat < 80 || cumulBL > 1200) {
-        cout << "ALERT! Patient entered critical shock... Surgery failed \n 病人進入休克狀態... 手術失敗" << endl;
-        return false; // Patient is in critical condition
+const std::string& SurgeryStep::getId() const       { return id; }
+const std::string& SurgeryStep::getTitle() const    { return title; }
+const std::string& SurgeryStep::getScenario() const { return scenario; }
+const std::string& SurgeryStep::getAscii() const    { return ascii; }
+const std::string& SurgeryStep::getHint() const     { return hint; }
+
+const Option& SurgeryStep::getOption(int index) const {
+    if (index < 0 || index > 2) {
+        throw std::out_of_range("Choice must be 1, 2 or 3");
     }
-    return true; // Patient is in stable condition
+    return options[index];
 }
 
-//inguinal hernia surgery step
-
-bool surgeryStep1(float &systolicBP, float &heartRate, float &oxygenSat, float &cumulBL) {
-    cout << "\nStep 1: Where do you make the incision?\n步驟一：你要從哪裡下刀？\n";
-    cout << "1) Parallel to the inguinal ligament\n平行於腹股溝韌帶\n";
-    cout << "2) Deep vertical cut toward the femoral region\n 朝股部方向垂直切開\n";
-    cout << "3) Small transverse cut near the midline\n靠近中線橫向切開\n";
-    int choice = getChoice();
-
-    if (choice == 1) {
-        cout << "Good job! Clean incision with minimal bleeding.\n 很棒! 切口乾淨，幾乎沒出血" << endl;
+// Every step must have exactly one CORRECT choice
+bool validateSteps(const std::vector<SurgeryStep>& steps) {
+    for (const SurgeryStep& step : steps) {
+        int correctCount = 0;
+        for (int i = 0; i < 3; ++i) {
+            if (step.getOption(i).severity == CORRECT) {
+                ++correctCount;
+            }
+        }
+        if (correctCount != 1) {
+            return false;
+        }
     }
-    else if (choice == 2) {
-        cout << "Watch out! You nicked a vessel! Blood loss increases! \n 傷到血管了！病人開始大量失血！" << endl;
-        systolicBP -= 15;
-        cumulBL += 250;
-    }
-    else if (choice == 3) {
-        cout << "Poor exposure, minor bleeding occurred.\n 手術視野不足，有輕微出血" << endl;
-        systolicBP -= 10;
-        cumulBL += 150;
-    }
-
-    return isPatientAlive(systolicBP, heartRate, oxygenSat, cumulBL);
+    return true;
 }
 
-bool surgeryStep2(float &systolicBP, float &heartRate, float &oxygenSat, float &cumulBL) {
-    cout << "\nStep 2: You see the tough white external oblique aponeurosis with a thin nerve on it. How do you proceed?\n 步驟二：你看到白色的外斜肌腱膜上有一條細神經，接下來要怎麼處理？\n";
-    cout << "1) Cut the thin nerve directly to clear the view\n 直接切斷細神經讓視野更清楚\n";
-    cout << "2) Gently protect the nerve and incise the aponeurosis along its fibers\n 小心保護神經，順著肌纖維方向切開腱膜\n";
-    cout << "3) Forcefully push the bulge back without incising\n 直接不理，不切開腱膜，把突出物塞回去\n";
-    int choice = getChoice();
+// =====================================================================
+// Helper: builds one choice in a single line, so the fields are always
+// in the same order: text, severity, effect, complication, feedback, retry
+// =====================================================================
 
-    if (choice == 1) {
-        cout << "Error! You cut the ilioinguinal nerve! Heart rate rises from pain.\n 你切斷了髂腹股溝神經！心率因疼痛而上升" << endl;
-        heartRate += 15;
-    }
-    else if (choice == 2) {
-        cout << "Good job! Nerve protected and inguinal canal safely opened. \n 很棒喔 神經沒受傷，腹股溝管安全打開了" << endl;
-    }
-    else if (choice == 3) {
-        cout << "Error! Forceful reduction risks internal injury. \n 強行塞回去可能會內傷..." << endl;
-        systolicBP -= 10;
-        heartRate += 20;
-    }
-
-    return isPatientAlive(systolicBP, heartRate, oxygenSat, cumulBL);
+static Option makeOption(const std::string& text, Severity severity, VitalDelta delta,
+                         const std::string& complication, const std::string& feedback,
+                         bool retry) {
+    Option opt;
+    opt.text = text;
+    opt.severity = severity;
+    opt.delta = delta;
+    opt.complication = complication;
+    opt.feedback = feedback;
+    opt.retry = retry;
+    return opt;
 }
 
-bool surgeryStep3(float &systolicBP, float &heartRate, float &oxygenSat, float &cumulBL) {
-    cout << "\nStep 3: Inside the canal, you see the spermatic cord and the hernia sac. What is your next move?\n步驟三：在管腔內，你看到精索和疝囊。接下來要怎麼辦？\n";
-    cout << "1) Cut the entire spermatic cord to easily remove the hernia sac\n 把整條精索切斷，移開疝氣囊\n";
-    cout << "2) Carefully separate the hernia sac from the spermatic cord\n 小心分離疝囊和精索\n";
-    cout << "3) Puncture the bulging sac directly with scissors\n 直接用剪刀刺破突出的囊\n";
-    int choice = getChoice();
+// =====================================================================
+// INGUINAL HERNIA (steps H1 to H5)
+// =====================================================================
 
-    if (choice == 1) {
-        heartRate += 25;
-        cout << "FATAL ERROR! Vas deferens and testicular artery transected! Surgery failed! \n 歐不！輸精管和睾丸動脈被切斷！手術失敗！" << endl;
-        return false; // surgery failed, patient is in critical condition
-    }
-    else if (choice == 2) {
-        cout << "Good job! Hernia sac cleanly separated (+30 mL blood loss). \n 很棒! 疝囊被乾淨地分離了(失血30 mL)" << endl;
-        cumulBL += 30;
-    }
-    else if (choice == 3) {
-        cout << "Watch out! You lacerated small bowel inside the sac! Blood loss increases! \n 小心! 你刺破了疝氣囊內的小腸! 失血增加!" << endl;
-        systolicBP -= 25;
-        cumulBL += 300;
-    }
+std::vector<SurgeryStep> buildHerniaSteps() {
+    std::vector<SurgeryStep> steps;
 
-    return isPatientAlive(systolicBP, heartRate, oxygenSat, cumulBL);
+    // ----- H1: skin incision -----
+    steps.push_back(SurgeryStep("H1", "Skin Incision",
+        "Where do you make the incision?",
+        "",
+        "Follow the line of the inguinal ligament and stay away from the femoral region.",
+        makeOption("Parallel to the inguinal ligament",
+                   CORRECT, {0, 0, 0, 0}, "",
+                   "Good job! Clean incision with minimal bleeding.", false),
+        makeOption("Deep vertical cut toward the femoral region",
+                   MODERATE, {-15, 0, 0, 250}, "Femoral-region bleeding",
+                   "Watch out! You nicked a vessel! Blood loss increases!", true),
+        makeOption("Small transverse cut near the midline",
+                   MINOR, {-10, 0, 0, 150}, "",
+                   "Poor exposure, minor bleeding occurred.", true)));
+
+    // ----- H2: external oblique aponeurosis and nerve -----
+    steps.push_back(SurgeryStep("H2", "External Oblique Aponeurosis",
+        "You see the tough white external oblique aponeurosis with a thin nerve on it. How do you proceed?",
+        "",
+        "The thin nerve matters. Protect it and cut along the fibers.",
+        makeOption("Cut the thin nerve directly to clear the view",
+                   MODERATE, {0, 15, 0, 0}, "Ilioinguinal nerve injury",
+                   "Error! You cut the ilioinguinal nerve! Heart rate rises from pain.", false),
+        makeOption("Gently protect the nerve and incise the aponeurosis along its fibers",
+                   CORRECT, {0, 0, 0, 0}, "",
+                   "Good job! Nerve protected and inguinal canal safely opened.", false),
+        makeOption("Forcefully push the bulge back without incising",
+                   MINOR, {-10, 20, 0, 0}, "",
+                   "Error! Forceful reduction risks internal injury.", true)));
+
+    // ----- H3: spermatic cord and hernia sac -----
+    steps.push_back(SurgeryStep("H3", "Spermatic Cord and Hernia Sac",
+        "Inside the canal, you see the spermatic cord and the hernia sac. What is your next move?",
+        "",
+        "The cord carries the vas deferens and testicular artery. Separate, do not cut.",
+        makeOption("Cut the entire spermatic cord to easily remove the hernia sac",
+                   FATAL, {0, 25, 0, 0}, "Vas deferens & testicular artery transection",
+                   "FATAL ERROR! Vas deferens and testicular artery transected!", false),
+        makeOption("Carefully separate the hernia sac from the spermatic cord",
+                   CORRECT, {0, 0, 0, 30}, "",
+                   "Good job! Hernia sac cleanly separated (+30 mL blood loss).", false),
+        makeOption("Puncture the bulging sac directly with scissors",
+                   MODERATE, {-25, 0, 0, 300}, "Small bowel laceration",
+                   "Watch out! You lacerated small bowel inside the sac! Blood loss increases!", false)));
+
+    // ----- H4: bowel inside the sac -----
+    steps.push_back(SurgeryStep("H4", "Managing the Bowel",
+        "Opening the sac reveals healthy pink small intestine. How do you manage it?",
+        "",
+        "Pink, healthy bowel can be saved.",
+        makeOption("Gently return the healthy intestine to the abdomen and close the sac",
+                   CORRECT, {0, 0, 0, 0}, "",
+                   "Good job! Healthy bowel safely returned and hernia sac closed.", false),
+        makeOption("Cut out (resect) the exposed segment of small intestine",
+                   FATAL, {0, 0, 0, 0}, "Unnecessary bowel resection",
+                   "FATAL ERROR! Unnecessary resection of healthy bowel!", false),
+        makeOption("Leave the intestine inside the canal and stitch the skin closed",
+                   MINOR, {0, 20, 0, 0}, "",
+                   "Error! Leaving bowel trapped in the canal risks strangulation.", true)));
+
+    // ----- H5: mesh repair -----
+    steps.push_back(SurgeryStep("H5", "Mesh Repair",
+        "You place a mesh to reinforce the abdominal wall. How do you suture it?",
+        "",
+        "Stay superficial. The femoral vessels lie deep below the ligament.",
+        makeOption("Stitch deeply beneath the inguinal ligament for maximum hold",
+                   FATAL, {-70, 0, 0, 1200}, "Femoral vessel puncture",
+                   "FATAL ERROR! Needle punctured the deep femoral vessels! Massive bleeding!", false),
+        makeOption("Perform superficial tension-free sutures along the ligament edge",
+                   CORRECT, {0, 0, 0, 20}, "",
+                   "Good job! Mesh secured safely (+20 mL blood loss).", false),
+        makeOption("Suture the mesh tightly around the spermatic cord with zero gap",
+                   MODERATE, {0, 20, 0, 0}, "Spermatic cord strangulation/ischemia",
+                   "Error! Mesh is too tight and chokes the spermatic cord blood flow.", false)));
+
+    return steps;
 }
 
-bool surgeryStep4(float &systolicBP, float &heartRate, float &oxygenSat, float &cumulBL) {
-    cout << "\nStep 4: Opening the sac reveals healthy pink small intestine. How do you manage it?\n 步驟四：打開疝囊後，看到小腸。要怎麼處理？\n";
-    cout << "1) Gently return the healthy intestine to the abdomen and close the sac\n 小心地把小腸放回腹腔，然後縫合疝囊\n";
-    cout << "2) Cut out (resect) the exposed segment of small intestine\n 把凸出來的小腸切掉\n";
-    cout << "3) Leave the intestine inside the canal and stitch the skin closed\n 把小腸留在管腔內，直接縫合\n";
-    int choice = getChoice();
-
-    if (choice == 1) {
-        cout << "Good job! Healthy bowel safely returned and hernia sac closed. \n 很棒! 小腸安全地放回腹腔，疝囊也縫合了" << endl;
-    }
-    else if (choice == 2) {
-        cout << "FATAL ERROR! Unnecessary resection of healthy bowel! Surgery failed! \n 歐不！把健康的小腸切掉了！手術失敗！" << endl;
-        return false; // surgery failed, patient is in critical condition
-    }
-    else if (choice == 3) {
-        cout << "Error! Leaving bowel trapped in the canal risks strangulation. \n 錯誤！把小腸留在管腔內有可能會壞死。" << endl;
-        heartRate += 20;
-    }
-
-    return isPatientAlive(systolicBP, heartRate, oxygenSat, cumulBL);
+CaseInfo herniaCase() {
+    CaseInfo info;
+    info.title = "Inguinal Hernia Repair";
+    info.name = "Mr. Lin";
+    info.age = 55;
+    info.complaint = "Long history of heavy lifting. A bulge in the right groin gets bigger "
+                     "when coughing or standing and can be pushed back in. "
+                     "Diagnosis: inguinal hernia.";
+    info.tips = {
+        "The inguinal ligament runs from the hip bone (ASIS) to the pubic tubercle. "
+        "The femoral vessels lie just below it.",
+        "Protect the ilioinguinal nerve and the spermatic cord.",
+        "Healthy pink bowel goes back into the abdomen. It is not removed."
+    };
+    info.stepMap = {
+        "1. Skin incision",
+        "2. Open the external oblique aponeurosis",
+        "3. Separate the hernia sac from the spermatic cord",
+        "4. Return the bowel and close the sac",
+        "5. Place and suture the mesh"
+    };
+    info.takeaways = {
+        "Incise parallel to and above the inguinal ligament.",
+        "The ilioinguinal nerve lies on the external oblique aponeurosis. Cutting it causes numbness and pain.",
+        "The spermatic cord carries the vas deferens and testicular artery. Separate the sac from it, never cut it.",
+        "Healthy bowel in a hernia sac is returned to the abdomen, not removed.",
+        "Suture the mesh superficially and without tension. Deep stitches can hit the femoral vessels."
+    };
+    return info;
 }
 
-bool surgeryStep5(float &systolicBP, float &heartRate, float &oxygenSat, float &cumulBL) {
-    cout << "\nStep 5: You place a mesh to reinforce the abdominal wall. How do you suture it?\n 步驟五：你放置了一片人工網膜來加強腹壁。要怎麼縫合？\n";
-    cout << "1) Stitch deeply beneath the inguinal ligament for maximum hold\n 在腹股溝韌帶下方深層縫合\n";
-    cout << "2) Perform superficial tension-free sutures along the ligament edge\n 在韌帶邊緣進行淺層縫合\n";
-    cout << "3) Suture the mesh tightly around the spermatic cord with zero gap\n 在輸精管周圍緊密縫合網膜\n";
-    int choice = getChoice();
+// =====================================================================
+// AMI - PCI (steps P1 to P5)
+// =====================================================================
 
-    if (choice == 1) {
-        systolicBP -= 70;
-        cumulBL += 1200;
-        cout << "FATAL ERROR! Needle punctured the deep femoral vessels! Massive bleeding! Surgery failed! \n 不！針頭刺破了深股動脈！大量出血！手術失敗！" << endl;
-        return false; // surgery failed, patient is in critical condition
-    }
-    else if (choice == 2) {
-        cout << "Good job! Mesh secured safely (+20 mL blood loss). \n 棒! 網膜安全固定了（增加20 mL失血）。" << endl;
-        cumulBL += 20;
-    }
-    else if (choice == 3) {
-        cout << "Error! Mesh is too tight and chokes the spermatic cord blood flow. \n 錯！網膜過緊會阻塞輸精管的血液供應。" << endl;
-        heartRate += 20;
-    }
+std::vector<SurgeryStep> buildPCISteps() {
+    std::vector<SurgeryStep> steps;
 
-    return isPatientAlive(systolicBP, heartRate, oxygenSat, cumulBL);
+    // ----- P1: femoral access -----
+    steps.push_back(SurgeryStep("P1", "Femoral Access",
+        "You prepare for right groin access (lateral to medial: Nerve, Artery, Vein). "
+        "Which structure do you puncture?",
+        "",
+        "Remember NAVEL: the artery is in the middle.",
+        makeOption("Lateral structure (Femoral nerve)",
+                   MINOR, {-10, 25, 0, 0}, "",
+                   "Error! You hit the femoral nerve, causing severe pain and spasm.", true),
+        makeOption("Middle structure (Femoral artery)",
+                   CORRECT, {0, 0, 0, 20}, "",
+                   "Good job! Femoral artery punctured cleanly (+20 mL blood loss).", false),
+        makeOption("Medial structure (Femoral vein)",
+                   MINOR, {0, 15, 0, 0}, "",
+                   "Error! You entered the femoral vein instead of the arterial system.", true)));
+
+    // ----- P2: through the aorta -----
+    steps.push_back(SurgeryStep("P2", "Through the Aorta",
+        "Advancing the guidewire from the femoral artery toward the heart, how do you navigate the aorta?",
+        "",
+        "Always see where the catheter is going.",
+        makeOption("Advance smoothly along the main aortic lumen under fluoroscopy",
+                   CORRECT, {0, 0, 0, 0}, "",
+                   "Good job! Catheter safely reaches the aortic arch.", false),
+        makeOption("Force the catheter sharply into a small side branch",
+                   MINOR, {0, 20, -5, 0}, "",
+                   "Watch out! You caused arterial vasospasm! Heart rate rises and SpO2 drops.", true),
+        makeOption("Push the catheter rapidly without imaging guidance",
+                   MINOR, {0, 15, 0, 0}, "",
+                   "Error! Blind advancement irritates the vessel wall.", true)));
+
+    // ----- P3: engaging the coronary artery -----
+    steps.push_back(SurgeryStep("P3", "Engaging the Coronary Artery",
+        "At the aortic arch and ascending aorta, how do you position the catheter?",
+        "",
+        "The coronary arteries start at the base of the aorta, not in the neck.",
+        makeOption("Advance upward into the common carotid artery",
+                   FATAL, {-70, 0, 0, 0}, "Massive ischemic stroke",
+                   "FATAL ERROR! Plaque dislodged into the carotid artery! Massive ischemic stroke!", false),
+        makeOption("Navigate past the arch branches and engage the coronary ostium",
+                   CORRECT, {0, 0, 0, 0}, "",
+                   "Good job! Catheter stably seated at the coronary ostium.", false),
+        makeOption("Push the catheter past the aortic valve into the left ventricle",
+                   MODERATE, {-25, 75, 0, 0}, "Ventricular arrhythmia",
+                   "Watch out! Catheter irritated the left ventricle, triggering ventricular arrhythmia!", true)));
+
+    // ----- P4: finding the blocked artery -----
+    steps.push_back(SurgeryStep("P4", "Finding the Blocked Artery",
+        "ECG shows anterior wall and septal ischemia. Contrast angiography reveals a blockage. "
+        "Which artery is occluded?",
+        "",
+        "The anterior wall and septum are supplied by the left anterior descending artery.",
+        makeOption("Left Anterior Descending artery (LAD)",
+                   CORRECT, {0, 0, 0, 0}, "",
+                   "Good job! Proximal LAD occlusion accurately identified.", false),
+        makeOption("Right Coronary Artery (RCA)",
+                   MINOR, {0, 25, -6, 0}, "",
+                   "Error! Wrong artery selected. Anterior myocardium remains ischemic!", true),
+        makeOption("Skip angiography and deploy a stent blindly",
+                   MINOR, {0, 20, -5, 0}, "",
+                   "Error! Deploying without angiography worsens hypoxia.", true)));
+
+    // ----- P5: balloon and stent -----
+    steps.push_back(SurgeryStep("P5", "Balloon and Stent",
+        "You advance the balloon stent across the LAD blockage. How do you deploy it?",
+        "",
+        "Use the standard pressure, not the maximum.",
+        makeOption("Inflate the balloon at nominal pressure to expand the stent",
+                   CORRECT, {0, 0, 0, 0}, "",
+                   "Good job! Stent deployed cleanly, blood flow restored, and vitals are recovering toward normal!", false),
+        makeOption("Over-inflate the balloon at maximum pressure to crush the plaque",
+                   FATAL, {-70, 100, 0, 0}, "Coronary rupture / tamponade",
+                   "FATAL ERROR! Coronary artery ruptured, causing cardiac tamponade!", false),
+        makeOption("Under-inflate the balloon briefly and pull back immediately",
+                   MODERATE, {0, 25, 0, 0}, "Stent malapposition",
+                   "Error! Stent malapposition leaves the artery partially blocked.", true)));
+
+    return steps;
 }
 
-// Surgery simulation function
-
-void surgery(float &systolicBP, float &heartRate, float &oxygenSat, float &cumulBL) {
-    cout << "\n=== INGUINAL HERNIA SURGERY BEGINS ===\n";
-
-    if (!surgeryStep1(systolicBP, heartRate, oxygenSat, cumulBL)) return;
-    if (!surgeryStep2(systolicBP, heartRate, oxygenSat, cumulBL)) return;
-    if (!surgeryStep3(systolicBP, heartRate, oxygenSat, cumulBL)) return;
-    if (!surgeryStep4(systolicBP, heartRate, oxygenSat, cumulBL)) return;
-    if (!surgeryStep5(systolicBP, heartRate, oxygenSat, cumulBL)) return;
-
-    cout << "\n=== SURGERY COMPLETE! PATIENT SURVIVED ===\n";
-    cout << "Final Systolic BP: " << systolicBP << " mmHg\n";
-    cout << "Final Heart Rate: " << heartRate << " bpm\n";
-    cout << "Final SpO2: " << oxygenSat << " %\n";
-    cout << "Total Blood Loss: " << cumulBL << " mL\n";
+CaseInfo pciCase() {
+    CaseInfo info;
+    info.title = "AMI - PCI";
+    info.name = "Mr. Chen";
+    info.age = 62;
+    info.complaint = "Brought to the ER with crushing chest pain and cold sweats. "
+                     "ECG shows ST elevation in the anterior leads. "
+                     "Diagnosis: acute myocardial infarction (AMI), emergency PCI needed.";
+    info.tips = {
+        "In the groin, remember NAVEL (lateral to medial): Nerve, Artery, Vein.",
+        "Always advance wires and catheters under imaging (fluoroscopy).",
+        "Anterior-wall changes on the ECG point to the LAD."
+    };
+    info.stepMap = {
+        "1. Femoral artery access",
+        "2. Advance through the aorta",
+        "3. Engage the coronary ostium",
+        "4. Angiography to find the blockage",
+        "5. Balloon and stent"
+    };
+    info.takeaways = {
+        "The femoral artery is the middle structure of NAVEL and a common PCI access point.",
+        "Catheters travel up the aorta against the blood flow, guided by fluoroscopy.",
+        "The coronary ostia sit at the base of the ascending aorta, below the arch branches to the brain.",
+        "Anterior and septal ischemia on the ECG means the LAD is blocked.",
+        "Inflate the stent balloon at nominal pressure. Too much pressure can rupture the artery."
+    };
+    return info;
 }
 
-//PCI surgery
-bool pciStep1(float &systolicBP, float &heartRate, float &oxygenSat, float &cumulBL) {
-    cout << "\nStep 1: You prepare for right groin access (lateral to medial: Nerve, Artery, Vein). Which structure do you puncture?\n 步驟一：你準備從右側腹股溝進入（由外側到內側：神經、動脈、靜脈）。你要刺入哪個結構？\n";
-    cout << "1) Lateral structure (Femoral nerve)\n 側邊（股神經）\n";
-    cout << "2) Middle structure (Femoral artery)\n 中間（股動脈）\n";
-    cout << "3) Medial structure (Femoral vein)\n 內側（股靜脈）\n";
-    int choice = getChoice();
+// =====================================================================
+// Emergency hemostasis choices (used when the patient is bleeding)
+// =====================================================================
 
-    if (choice == 1) {
-        cout << "Error! You hit the femoral nerve, causing severe pain and spasm. 錯了！你刺破了股神經！" << endl;
-        systolicBP -= 10;
-        heartRate += 25;
-    }
-    else if (choice == 2) {
-        cout << "Good job! Femoral artery punctured cleanly (+20 mL blood loss). 很棒 股動脈刺的很乾淨" << endl;
-        cumulBL += 20;
-    }
-    else if (choice == 3) {
-        cout << "Error! You entered the femoral vein instead of the arterial system. 錯了！我們是要動脈系統！" << endl;
-        heartRate += 15;
-    }
-
-    return isPatientAlive(systolicBP, heartRate, oxygenSat, cumulBL);
+const std::vector<std::string>& hemostasisOptions() {
+    static const std::vector<std::string> options = {
+        "Apply pressure and cauterize/ligate the bleeding vessel",
+        "Ignore the bleeding and continue",
+        "Blindly clamp the surrounding tissue"
+    };
+    return options;
 }
 
-bool pciStep2(float &systolicBP, float &heartRate, float &oxygenSat, float &cumulBL) {
-    cout << "\nStep 2: Advancing the guidewire from the femoral artery toward the heart, how do you navigate the aorta?\n 步驟二：從股動脈推進導絲向心臟，怎麼去主動脈？\n";
-    cout << "1) Advance smoothly along the main aortic lumen under fluoroscopy\n 順著主動脈腔內平滑推進，並使用透視影像\n";
-    cout << "2) Force the catheter sharply into a small side branch\n 強行把導管推進小分支血管\n";
-    cout << "3) Push the catheter rapidly without imaging guidance\n 不用影像導引，直接推進導管\n";
-    int choice = getChoice();
+// =====================================================================
+// Glossary: 13 anatomy terms with a one-line explanation
+// =====================================================================
 
-    if (choice == 1) {
-        cout << "Good job! Catheter safely reaches the aortic arch. 很棒！導管安全到達主動脈弓" << endl;
-    }
-    else if (choice == 2) {
-        cout << "Watch out! You caused arterial vasospasm! Heart rate rises and SpO2 drops. 錯了！你引起了動脈痙攣！心率上升，血氧飽和度下降" << endl;
-        heartRate += 20;
-        oxygenSat -= 5;
-    }
-    else if (choice == 3) {
-        cout << "Error! Blind advancement irritates the vessel wall. 錯了！你亂推刺激了血管壁" << endl;
-        heartRate += 15;
-    }
-
-    return isPatientAlive(systolicBP, heartRate, oxygenSat, cumulBL);
-}
-
-bool pciStep3(float &systolicBP, float &heartRate, float &oxygenSat, float &cumulBL) {
-    cout << "\nStep 3: At the aortic arch and ascending aorta, how do you position the catheter?\n 步驟三：在主動脈弓和升主動脈，你如何定位導管？\n";
-    cout << "1) Advance upward into the common carotid artery\n 順著共同頸動脈向上推進\n";
-    cout << "2) Navigate past the arch branches and engage the coronary ostium\n 通過弓分支並接觸冠狀動脈開口\n";
-    cout << "3) Push the catheter past the aortic valve into the left ventricle\n 推進導管通過主動脈瓣進入左心室\n";
-    int choice = getChoice();
-
-    if (choice == 1) {
-        systolicBP -= 70;
-        cout << "FATAL ERROR! Plaque dislodged into the carotid artery! Massive ischemic stroke! Surgery failed! 錯了！斑塊脫落進入頸動脈！大面積心肌梗塞！手術失敗！" << endl;
-        return false; // failed, patient is in critical condition
-    }
-    else if (choice == 2) {
-        cout << "Good job! Catheter stably seated at the coronary ostium. 很棒！導管穩定地定位在冠狀動脈開口。" << endl;
-    }
-    else if (choice == 3) {
-        cout << "Watch out! Catheter irritated the left ventricle, triggering ventricular arrhythmia! 錯了！導管刺激了左心室，引發心室性心律不整！" << endl;
-        systolicBP -= 25;
-        heartRate += 75;
-    }
-
-    return isPatientAlive(systolicBP, heartRate, oxygenSat, cumulBL);
-}
-
-// Step 4：冠狀動脈攝影並辨識心肌梗塞血管（LAD）
-bool pciStep4(float &systolicBP, float &heartRate, float &oxygenSat, float &cumulBL) {
-    cout << "\nStep 4: ECG shows anterior wall and septal ischemia. Contrast angiography reveals a blockage. Which artery is occluded?\n 步驟四：心電圖顯示前壁和中隔缺血，造影顯示阻塞，是哪條動脈阻塞了？\n";
-    cout << "1) Left Anterior Descending artery (LAD)\n 左前降支 (LAD)\n";
-    cout << "2) Right Coronary Artery (RCA)\n 右冠狀動脈 (RCA)\n";
-    cout << "3) Skip angiography and deploy a stent blindly\n 不管造影，直接置放支架了\n";
-    int choice = getChoice();
-
-    if (choice == 1) {
-        cout << "Good job! Proximal LAD occlusion accurately identified. 很棒！就是LAD阻塞。" << endl;
-    }
-    else if (choice == 2) {
-        cout << "Error! Wrong artery selected. Anterior myocardium remains ischemic! 錯了！前壁心肌還是缺血！" << endl;
-        heartRate += 25;
-        oxygenSat -= 6;
-    }
-    else if (choice == 3) {
-        cout << "Error! Deploying without angiography worsens hypoxia. 錯了！不管造影直接置放支架缺氧會惡化。" << endl;
-        heartRate += 20;
-        oxygenSat -= 5;
-    }
-
-    return isPatientAlive(systolicBP, heartRate, oxygenSat, cumulBL);
-}
-
-// Step 5：氣球擴張與支架置放
-bool pciStep5(float &systolicBP, float &heartRate, float &oxygenSat, float &cumulBL) {
-    cout << "\nStep 5: You advance the balloon stent across the LAD blockage. How do you deploy it?\n 步驟五：你推進氣球支架通過LAD阻塞了，怎麼放它？\n";
-    cout << "1) Inflate the balloon at nominal pressure to expand the stent\n 以標準壓力充氣擴張支架\n";
-    cout << "2) Over-inflate the balloon at maximum pressure to crush the plaque\n 以最大壓力充氣，壓碎斑塊\n";
-    cout << "3) Under-inflate the balloon briefly and pull back immediately\n 以最小壓力充氣，然後立即拉回\n";
-    int choice = getChoice();
-
-    if (choice == 1) {
-        cout << "Good job! Stent deployed cleanly, blood flow restored, and vitals are recovering! 很棒！支架放得乾淨，血流恢復，生命徵象正在恢復！" << endl;
-    }
-    else if (choice == 2) {
-        systolicBP -= 70;
-        heartRate += 100;
-        cout << "FATAL ERROR! Coronary artery ruptured, causing cardiac tamponade! Surgery failed! 錯了！冠狀動脈破裂，導致心包積液！手術失敗！" << endl;
-        return false; // 直接致命失敗
-    }
-    else if (choice == 3) {
-        cout << "Error! Stent malapposition leaves the artery partially blocked. 錯了！支架錯位導致動脈部分阻塞。" << endl;
-        heartRate += 25;
-    }
-
-    return isPatientAlive(systolicBP, heartRate, oxygenSat, cumulBL);
-}
-
-// PCI surgery simulation function
-
-void pciSurgery(float &systolicBP, float &heartRate, float &oxygenSat, float &cumulBL) {
-    cout << "\n=== AMI - PCI CARDIAC CATHETERIZATION BEGINS ===\n";
-
-    if (!pciStep1(systolicBP, heartRate, oxygenSat, cumulBL)) return;
-    if (!pciStep2(systolicBP, heartRate, oxygenSat, cumulBL)) return;
-    if (!pciStep3(systolicBP, heartRate, oxygenSat, cumulBL)) return;
-    if (!pciStep4(systolicBP, heartRate, oxygenSat, cumulBL)) return;
-    if (!pciStep5(systolicBP, heartRate, oxygenSat, cumulBL)) return;
-
-    cout << "\n=== SURGERY COMPLETE! PATIENT SURVIVED ===\n";
-    cout << "Final Systolic BP: " << systolicBP << " mmHg\n";
-    cout << "Final Heart Rate: " << heartRate << " bpm\n";
-    cout << "Final SpO2: " << oxygenSat << " %\n";
-    cout << "Total Blood Loss: " << cumulBL << " mL\n";
+const std::vector<std::pair<std::string, std::string>>& glossary() {
+    static const std::vector<std::pair<std::string, std::string>> terms = {
+        {"Inguinal canal", "A short passage through the lower abdominal wall, just above the inguinal ligament."},
+        {"External oblique aponeurosis", "The tough white sheet of tendon that forms the front wall of the inguinal canal."},
+        {"Ilioinguinal nerve", "A thin nerve in the inguinal canal. Cutting it causes groin numbness or pain."},
+        {"Spermatic cord", "The bundle holding the vas deferens and testicular vessels, running through the inguinal canal."},
+        {"Hernia sac", "A pouch of abdominal lining that pushes through a weak spot and can contain bowel."},
+        {"Femoral vessels", "The large artery and vein of the thigh, lying just below the inguinal ligament."},
+        {"NAVEL", "Groin structures from lateral to medial: Nerve, Artery, Vein, Empty space, Lymphatics."},
+        {"Aortic arch", "The curved top of the aorta that gives off the arteries to the head and arms."},
+        {"Ascending aorta", "The first part of the aorta as it leaves the heart."},
+        {"Coronary ostia", "The openings at the base of the aorta where the coronary arteries begin."},
+        {"LAD / RCA / LCX", "The main coronary arteries: Left Anterior Descending, Right Coronary, Left Circumflex."},
+        {"TIMI flow", "A 0 to 3 scale of blood flow in a coronary artery. TIMI 3 means normal flow."},
+        {"Stent", "A small metal mesh tube expanded inside a narrowed artery to keep it open."}
+    };
+    return terms;
 }

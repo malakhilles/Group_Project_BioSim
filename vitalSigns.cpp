@@ -89,7 +89,7 @@ void vitalSigns::get_cumulBL(float cumulBL){
     cin >> cumulBL;
 
     while (cumulBL < 0 || cumulBL > 5000){
-        cout << "Error; Measured value is unrealistic as human's have around 5 liters of blood. Please remeasure." << endl;
+        cout << "Error: Measured value is unrealistic as human's have around 5 liters of blood. Please remeasure." << endl;
         cin >> cumulBL;
     }
 

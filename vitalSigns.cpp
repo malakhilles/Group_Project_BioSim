@@ -21,7 +21,7 @@ void vitalSigns::getsysBP(float systolicBP){
     
 
     while (systolicBP < 0 || systolicBP > 300){
-        cout << "Error; Measured value is unrealistic. Please remeasure." << endl;
+        cout << "Error: Measured value is unrealistic. Please remeasure." << endl;
         cin >> systolicBP;
     }
 

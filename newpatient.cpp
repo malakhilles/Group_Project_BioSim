@@ -1,3 +1,11 @@
+#include <iostream>
+#include <iomanip>
+#include <cstdlib>
+#include <sstream>
+#include <string>
+#include "vitalSigns.h"
+using namespace std;
+
 void vitalSigns::getCase(){
    
     struct PatientCase{

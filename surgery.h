@@ -12,7 +12,7 @@
 #include <string>
 #include <vector>
 #include "patient.h"       // Patient (Iris)
-#include "surgeryStep.h"   // Severity, Option, CaseInfo, SurgeryStep (not written yet)
+#include "surgeryStep.h"   // Severity, Option, CaseInfo, SurgeryStep and the step data
 
 // What happened after the player answered a step
 enum Outcome {

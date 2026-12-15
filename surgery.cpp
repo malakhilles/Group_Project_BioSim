@@ -11,8 +11,7 @@
 //   grade(), finalize()        -> post-op report, surgery counter +1
 //   delete s                   -> virtual destructor prints "[OR] cleanup complete"
 
-#include "surgery.h"
-#include "questionBank.h"   // buildHerniaSteps(), herniaCase(), buildPCISteps(), pciCase()
+#include "surgery.h"        // also brings in surgeryStep.h: buildHerniaSteps(), herniaCase(), ...
 #include <iostream>
 #include <stdexcept>
 

@@ -7,11 +7,10 @@
 using namespace std;
 
 vitalSigns::vitalSigns() {
-    systolicBP = 0.0;
-    heartRate = 0.0;
-    oxygenSat = 0.0;
-    cumulBL = 0.0;
-    age = 0;
+    systolicBP = 120.; // in mmHg
+    heartRate = 70.; // in beats per minute (bpm)
+    oxygenSat = 98.0; // in percentage
+    cumulBL = 0.0; // in mL
 }
 
 void vitalSigns::getsysBP(float systolicBP){
@@ -22,7 +21,7 @@ void vitalSigns::getsysBP(float systolicBP){
 
     while (systolicBP < 0 || systolicBP > 300){
         cout << "Error; Measured value is unrealistic. Please remeasure." << endl;
-        cin >> systolicBP;
+        cin >> systolicBP; //change based on surgerystep functions
     }
 
     if (systolicBP >= 90 && systolicBP <= 120){
@@ -40,7 +39,7 @@ void vitalSigns::getsysBP(float systolicBP){
 void vitalSigns::getHR(float heartRate){
 
     cout << "Measuring patient's heart rate (bpm)... \n\n";
-    cin >> heartRate;
+    cin >> heartRate; //change based on surgerystep functions
    
 
     while (heartRate < 30 || heartRate > 300){
@@ -63,7 +62,7 @@ void vitalSigns::getHR(float heartRate){
 void vitalSigns::get_oxygenSat(float oxygenSat){
 
     cout << "OKAY, now let's obtain the patient's oxygen saturation level (SpO2)... \n\n";
-    cin >> oxygenSat;
+    cin >> oxygenSat; //change based on surgerystep functions
     
 
     while (oxygenSat < 0 || oxygenSat > 100){
@@ -86,7 +85,7 @@ void vitalSigns::get_oxygenSat(float oxygenSat){
 void vitalSigns::get_cumulBL(float cumulBL){
 
     cout << "SHOOT! THE PATIENT IS COVERED IN BLOOD! HOW MUCH BLOOD DID THEY LOSE?" << endl;
-    cin >> cumulBL;
+    cin >> cumulBL; //change based on surgerystep functions
 
     while (cumulBL < 0 || cumulBL > 5000){
         cout << "Error; Measured value is unrealistic as human's have around 5 liters of blood. Please remeasure." << endl;
@@ -104,51 +103,7 @@ void vitalSigns::get_cumulBL(float cumulBL){
     }
 
     this->cumulBL = cumulBL;
-}
-
-void vitalSigns::getCase(){
-   
-    struct PatientCase{
-        string name;
-        int age;
-        string description;
-    };
-    
-    PatientCase case1 = {"John Doe", 45, "Patient with a long history of heavy lifting presents with a reducible bulge in the right groin that becomes more prominent when coughing or standing. Clinically diagnosed with an inguinal hernia (abdominal intestine protruding through a weak spot in the abdominal wall)."};
-    PatientCase case2 = {"Jane Smith", 56, "Patient brought to ER with acute crushing chest pain and cold sweats. ECG shows ST-segment elevation in the anterior leads, diagnosing Acute Myocardial Infarction (AMI). Emergency Percutaneous Coronary Intervention (PCI) is required to advance a catheter retrogradely from a peripheral artery and deploy a stent."};
-    PatientCase case3 = {"Bob Johnson", 67, "Patient presents with sudden onset of severe headache, nausea, and vomiting. CT scan reveals a subarachnoid hemorrhage (SAH) due to a ruptured cerebral aneurysm. Immediate neurosurgical intervention is necessary to prevent further bleeding and manage intracranial pressure."};
-
-    int caseNum = rand() % 3 + 1; // Randomly select a case number between 1 and 3
-
-    PatientCase selected;
-
-    switch (caseNum) {
-        case 1:
-            selected = case1;
-            break;
-
-        case 2:
-            selected = case2;
-            break;
-
-        case 3:
-            selected = case3;
-            break;
-
-        default:
-            cout << "Error: Invalid case number.";
-            return;
-    }
-
-    name = selected.name;
-    age = selected.age;
-
-    cout << "Name: " << name << "\n\n";
-    cout << "Age: " << age << "\n\n";
-    cout << "Case " << caseNum << ": "
-         << selected.description << endl;
-    }
-    
+}    
 
 void vitalSigns::measureVitals() {
 
@@ -161,7 +116,7 @@ void vitalSigns::measureVitals() {
 
     getCase();
 
-    cout << "As part of procedure, we must measure your vitals\n\n" << endl;
+    cout << "Measuring vitals...\n\n" << endl;
     
     getsysBP(systolicBP);
     getHR(heartRate);

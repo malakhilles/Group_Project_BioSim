@@ -1,6 +1,8 @@
 // surgery.cpp
 // Implements the Surgery rulebook. No cout/cin here, except the destructor message.
 //
+// Messages shown to the player are bilingual: "English 中文".
+//
 // The life of one surgery:
 //   new InguinalHernia()       -> constructor stores the patient, case info and the 5 steps
 //   begin()                    -> points `current` at step 1
@@ -101,7 +103,7 @@ std::string Surgery::takeHint() {
 bool Surgery::checkFatal() {
     if (patient.getVitals().isFatal()) {
         failed = true;
-        failReason = "Vital signs reached a critical level";
+        failReason = "Vital signs reached a critical level 生命徵象達到危急程度";
         return true;
     }
     return false;
@@ -144,7 +146,7 @@ StepResult Surgery::submit(int idx) {
     // STEP 4 - FATAL option: the surgery ends right here
     if (opt.severity == FATAL) {
         failed = true;
-        failReason = opt.complication.empty() ? "Fatal surgical error" : opt.complication;
+        failReason = opt.complication.empty() ? "Fatal surgical error 致命的手術錯誤" : opt.complication;
         result.outcome = OUT_FATAL;
         return result;
     }
@@ -202,7 +204,7 @@ HemoOutcome Surgery::hemostasisAttempt(int choice) {
     // checkFatal() runs first so a vitals crash is always recorded.
     if (checkFatal() || hemoAttempt > 3) {
         failed = true;
-        failReason = "Uncontrolled hemorrhage";
+        failReason = "Uncontrolled hemorrhage 無法控制的大出血";
         return HEMO_FAILED;
     }
 

@@ -25,6 +25,17 @@ struct Option {
     bool retry = false;            // true = 留在這一步重選；false = 進入下一步
 };
 
+// 病例資料：病人基本資料、術前簡報與術後報告內容（surgery.cpp 會用到）
+struct CaseInfo {
+    std::string title;                    // 手術名稱（中英雙語）
+    std::string name;                     // 病人姓名
+    std::string complaint;                // 主訴與診斷（中英雙語）
+    int age = 0;                          // 病人年齡
+    std::vector<std::string> tips;        // 術前的 3 個提示
+    std::vector<std::string> stepMap;     // 5 個步驟的流程圖
+    std::vector<std::string> takeaways;   // 術後報告的學習重點
+};
+
 // 代表「手術中的一個步驟」：包含題目、提示與 3 個選項
 class SurgeryStep {
 public:
@@ -84,5 +95,7 @@ bool validateSteps(const std::vector<SurgeryStep>& steps);
 // ----- 遊戲題庫與輔助資料函式 -----
 std::vector<SurgeryStep> buildHerniaSteps();
 std::vector<SurgeryStep> buildPCISteps();
+CaseInfo herniaCase();   // 病例一的病人資料與簡報內容
+CaseInfo pciCase();      // 病例二的病人資料與簡報內容
 const std::vector<std::string>& hemostasisOptions();
 const std::vector<std::pair<std::string, std::string>>& glossary();

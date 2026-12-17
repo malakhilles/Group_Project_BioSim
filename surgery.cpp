@@ -17,13 +17,6 @@
 #include <iostream>
 #include <stdexcept>
 
-// =====================================================================
-// Lifecycle
-// =====================================================================
-
-// Patient has no default constructor, so it MUST be built in the initializer list.
-// We build it from the caseInfo parameter (not the `info` member) so the
-// order of the members does not matter.
 Surgery::Surgery(const CaseInfo& caseInfo, const std::vector<SurgeryStep>& caseSteps)
     : patient(caseInfo.name, caseInfo.age, caseInfo.complaint),
       info(caseInfo),
@@ -36,13 +29,11 @@ Surgery::Surgery(const CaseInfo& caseInfo, const std::vector<SurgeryStep>& caseS
       counted(false) {
 }
 
-// The only cout allowed in the engine (Bingo: destructor)
+
 Surgery::~Surgery() {
     std::cout << "[OR] cleanup complete\n";
 }
 
-// Pointers into a vector break if the vector grows and reallocates.
-// The vector is final by now, so it is safe to point into it.
 void Surgery::begin() {
     if (steps.empty()) {
         throw std::logic_error("Surgery has no steps");
@@ -51,10 +42,7 @@ void Surgery::begin() {
     endPtr = steps.data() + steps.size();   // one past the last step
 }
 
-// =====================================================================
-// Stepping
-// =====================================================================
-
+// Pointer dereference gives the current step. ConsoleUI shows it to the player.
 const SurgeryStep& Surgery::currentStep() const {
     if (current == nullptr || current == endPtr) {
         throw std::logic_error("There is no current step");
@@ -74,9 +62,6 @@ int Surgery::stepCount() const {
     return static_cast<int>(steps.size());
 }
 
-// =====================================================================
-// Hints
-// =====================================================================
 
 bool Surgery::hasHint() const {
     return patient.getHintsLeft() > 0;
@@ -157,8 +142,8 @@ StepResult Surgery::submit(int idx) {
         return result;
     }
 
-    // STEP 6 - Bleeding? Then ConsoleUI must run emergency hemostasis next
-    if (opt.delta.dBlood > 0) {
+    // STEP 6 - Bleeding (blood loss went up)? Then ConsoleUI must run emergency hemostasis next
+    if (opt.delta.delta_cumulBL > 0) {
         result.needsHemostasis = true;
         hemoAttempt = 1;
     }
@@ -235,12 +220,12 @@ const std::string& Surgery::getFailReason() const {
 }
 
 char Surgery::grade() const {
-    const VitalSigns& v = patient.getVitals();
+    const vitalSigns& v = patient.getVitals();
 
     if (failed) {
         return 'F';
     }
-    if (patient.getErrorCount() == 0 && v.getBloodLoss() < 100) {
+    if (patient.getErrorCount() == 0 && v.getCumulBL() < 100) {
         return 'S';
     }
     if (patient.getModerateCount() == 0 && patient.getErrorCount() <= 1 && !v.isWarning()) {

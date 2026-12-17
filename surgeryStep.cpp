@@ -295,6 +295,35 @@ vector<SurgeryStep> buildHerniaSteps() {
     return steps;
 }
 
+// 病例一的病人資料、術前提示、步驟流程與學習重點
+CaseInfo herniaCase() {
+    CaseInfo info;
+    info.title = "Inguinal Hernia Repair (腹股溝疝氣修補術)";
+    info.name = "Mr. Lin (林先生)";
+    info.age = 55;
+    info.complaint = "Long history of heavy lifting. A bulge in the right groin gets bigger when coughing or standing and can be pushed back in. Diagnosis: inguinal hernia.\n長期搬重物。右側腹股溝有腫塊，咳嗽或站立時變大，可以推回去。診斷：腹股溝疝氣。";
+    info.tips = {
+        "The inguinal ligament runs from the hip bone (ASIS) to the pubic tubercle. The femoral vessels lie just below it.\n腹股溝韌帶從髂前上棘（ASIS）延伸到恥骨結節，股血管就在它的正下方。",
+        "Protect the ilioinguinal nerve and the spermatic cord.\n保護髂腹股溝神經和精索。",
+        "Healthy pink bowel goes back into the abdomen. It is not removed.\n健康的粉紅色小腸要放回腹腔，不要切除。"
+    };
+    info.stepMap = {
+        "1. Skin incision (皮膚切開)",
+        "2. Open the external oblique aponeurosis (打開外斜肌腱膜)",
+        "3. Separate the hernia sac from the spermatic cord (分離疝囊與精索)",
+        "4. Return the bowel and close the sac (小腸復位並縫合疝囊)",
+        "5. Place and suture the mesh (放置並縫合人工網膜)"
+    };
+    info.takeaways = {
+        "Incise parallel to and above the inguinal ligament.\n在腹股溝韌帶上方、與韌帶平行切開。",
+        "The ilioinguinal nerve lies on the external oblique aponeurosis. Cutting it causes numbness and pain.\n髂腹股溝神經位在外斜肌腱膜上，切斷會造成麻木和疼痛。",
+        "The spermatic cord carries the vas deferens and testicular artery. Separate the sac from it, never cut it.\n精索裡有輸精管和睪丸動脈，要把疝囊和精索分開，絕不能切斷精索。",
+        "Healthy bowel in a hernia sac is returned to the abdomen, not removed.\n疝囊裡健康的小腸要放回腹腔，不要切除。",
+        "Suture the mesh superficially and without tension. Deep stitches can hit the femoral vessels.\n網膜要淺層、無張力縫合，縫太深可能傷到股血管。"
+    };
+    return info;
+}
+
 // =====================================================================
 // 病例二：急性心肌梗塞心導管手術 AMI - PCI (步驟 P1 ~ P5)
 // =====================================================================
@@ -433,6 +462,35 @@ vector<SurgeryStep> buildPCISteps() {
     steps.push_back(stepP5);
 
     return steps;
+}
+
+// 病例二的病人資料、術前提示、步驟流程與學習重點
+CaseInfo pciCase() {
+    CaseInfo info;
+    info.title = "AMI - PCI (急性心肌梗塞 - 經皮冠狀動脈介入治療)";
+    info.name = "Mr. Chen (陳先生)";
+    info.age = 62;
+    info.complaint = "Brought to the ER with crushing chest pain and cold sweats. ECG shows ST elevation in the anterior leads. Diagnosis: acute myocardial infarction (AMI), emergency PCI needed.\n因胸口壓迫性劇痛和冒冷汗被送到急診，心電圖顯示前壁導程 ST 段上升。診斷：急性心肌梗塞（AMI），需要緊急 PCI。";
+    info.tips = {
+        "In the groin, remember NAVEL (lateral to medial): Nerve, Artery, Vein.\n在腹股溝記住口訣 NAVEL（由外到內）：神經、動脈、靜脈。",
+        "Always advance wires and catheters under imaging (fluoroscopy).\n推進導絲和導管時，一定要在透視影像導引下進行。",
+        "Anterior-wall changes on the ECG point to the LAD.\n心電圖的前壁變化代表左前降支（LAD）有問題。"
+    };
+    info.stepMap = {
+        "1. Femoral artery access (股動脈穿刺)",
+        "2. Advance through the aorta (通過主動脈)",
+        "3. Engage the coronary ostium (定位冠狀動脈開口)",
+        "4. Angiography to find the blockage (血管攝影找出阻塞)",
+        "5. Balloon and stent (氣球擴張與支架置放)"
+    };
+    info.takeaways = {
+        "The femoral artery is the middle structure of NAVEL and a common PCI access point.\n股動脈是 NAVEL 中間的結構，是 PCI 常用的穿刺點。",
+        "Catheters travel up the aorta against the blood flow, guided by fluoroscopy.\n導管在透視影像導引下，逆著血流沿主動脈往上走。",
+        "The coronary ostia sit at the base of the ascending aorta, below the arch branches to the brain.\n冠狀動脈開口位在升主動脈根部，在通往腦部的主動脈弓分支下方。",
+        "Anterior and septal ischemia on the ECG means the LAD is blocked.\n心電圖顯示前壁和中隔缺血，代表 LAD 阻塞。",
+        "Inflate the stent balloon at nominal pressure. Too much pressure can rupture the artery.\n支架氣球要用標準壓力充氣，壓力太大可能讓動脈破裂。"
+    };
+    return info;
 }
 
 // =====================================================================

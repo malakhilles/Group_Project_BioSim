@@ -13,6 +13,16 @@ vitalSigns::vitalSigns() {
     cumulBL = 0.0; // in mL
 }
 
+// starts the patient with the vitals of a case (e.g. a heart attack patient starts sicker)
+vitalSigns::vitalSigns(float systolicBP, float heartRate, float oxygenSat, float cumulBL){
+    this->systolicBP = systolicBP; // in mmHg
+    this->heartRate = heartRate; // in beats per minute (bpm)
+    this->oxygenSat = oxygenSat; // in percentage
+    this->cumulBL = cumulBL; // in mL
+    age = 0;
+    clamp();
+}
+
 void vitalSigns::getsysBP(float systolicBP){
     
     cout << "Measuring patient's systolic blood pressure (mmHg)... \n\n";
@@ -20,13 +30,8 @@ void vitalSigns::getsysBP(float systolicBP){
     
 
     while (systolicBP < 0 || systolicBP > 300){
-<<<<<<< HEAD
-        cout << "Error; Measured value is unrealistic. Please remeasure." << endl;
-        cin >> systolicBP; //change based on surgerystep functions
-=======
         cout << "Error: Measured value is unrealistic. Please remeasure." << endl;
         cin >> systolicBP;
->>>>>>> e0b3674e640cc9f734c7bc93616daa53d4b96fde
     }
 
     if (systolicBP >= 90 && systolicBP <= 120){
@@ -108,20 +113,11 @@ void vitalSigns::get_cumulBL(float cumulBL){
     }
 
     this->cumulBL = cumulBL;
-<<<<<<< HEAD
-}    
-=======
 }
->>>>>>> e0b3674e640cc9f734c7bc93616daa53d4b96fde
 
 void vitalSigns::measureVitals() {
 
-    struct vitalDelta {
-        float delta_systolicBP;
-        float delta_heartRate;
-        float delta_oxygenSat;
-        float delta_cumulBL;
-    };
+    // the vitalDelta struct moved to vitalSigns.h as VitalDelta
 
     getCase();
 
@@ -131,6 +127,124 @@ void vitalSigns::measureVitals() {
     getHR(heartRate);
     get_oxygenSat(oxygenSat);
     get_cumulBL(cumulBL);
-   
 
+
+}
+
+// keeps every value in a realistic range
+void vitalSigns::clamp(){
+    if (systolicBP < 0){
+        systolicBP = 0;
+    }
+    else if (systolicBP > 250){
+        systolicBP = 250;
+    }
+
+    if (heartRate < 0){
+        heartRate = 0;
+    }
+    else if (heartRate > 250){
+        heartRate = 250;
+    }
+
+    if (oxygenSat < 0){
+        oxygenSat = 0;
+    }
+    else if (oxygenSat > 100){
+        oxygenSat = 100;
+    }
+
+    if (cumulBL < 0){
+        cumulBL = 0;
+    }
+}
+
+float vitalSigns::getSystolicBP() const {
+    return systolicBP; // in mmHg
+}
+
+float vitalSigns::getHeartRate() const {
+    return heartRate; // in beats per minute (bpm)
+}
+
+float vitalSigns::getOxygenSat() const {
+    return oxygenSat; // in percentage
+}
+
+float vitalSigns::getCumulBL() const {
+    return cumulBL; // in mL
+}
+
+// adds the change of an option to the vitals (vitals += delta)
+vitalSigns& vitalSigns::operator+=(const VitalDelta& delta){
+    this->systolicBP += delta.delta_systolicBP;
+    this->heartRate += delta.delta_heartRate;
+    this->oxygenSat += delta.delta_oxygenSat;
+    this->cumulBL += delta.delta_cumulBL;
+    clamp();
+    return *this;
+}
+
+// takes a change away from the vitals (vitals -= delta)
+// blood loss is NOT changed: lost blood does not come back
+vitalSigns& vitalSigns::operator-=(const VitalDelta& delta){
+    this->systolicBP -= delta.delta_systolicBP;
+    this->heartRate -= delta.delta_heartRate;
+    this->oxygenSat -= delta.delta_oxygenSat;
+    clamp();
+    return *this;
+}
+
+// moves the vitals back toward normal (120 mmHg, 70 bpm, 98%) by a percentage
+// e.g. stabilize(50): a heart rate of 150 goes halfway back to 70, so 110
+void vitalSigns::stabilize(int percent){
+    VitalDelta delta;
+    delta.delta_systolicBP = (systolicBP - 120.0f) * percent / 100;
+    delta.delta_heartRate = (heartRate - 70.0f) * percent / 100;
+    delta.delta_oxygenSat = (oxygenSat - 98.0f) * percent / 100;
+    *this -= delta;
+}
+
+// true if any vital is in the warning zone
+bool vitalSigns::isWarning() const {
+    return systolicBP < 90 || heartRate > 120 || heartRate < 50
+        || oxygenSat < 92 || cumulBL > 500;
+}
+
+// true if any vital reached a deadly level: shock, cardiac arrest, hypoxia or hypovolemic shock
+bool vitalSigns::isFatal() const {
+    return systolicBP <= 60 || heartRate == 0 || heartRate > 180
+        || oxygenSat < 80 || cumulBL > 1200;
+}
+
+// prints the vital signs monitor, with WARNING next to any value in the warning zone
+ostream& operator<<(ostream& out, const vitalSigns& vitals){
+    out << fixed << setprecision(0);
+    out << "========== VITAL SIGNS MONITOR (生命徵象監視器) ==========" << endl;
+
+    out << "Blood Pressure (血壓):    " << vitals.systolicBP << " mmHg";
+    if (vitals.systolicBP < 90){
+        out << "   WARNING";
+    }
+    out << endl;
+
+    out << "Heart Rate (心率):        " << vitals.heartRate << " bpm";
+    if (vitals.heartRate > 120 || vitals.heartRate < 50){
+        out << "   WARNING";
+    }
+    out << endl;
+
+    out << "SpO2 (血氧):              " << vitals.oxygenSat << " %";
+    if (vitals.oxygenSat < 92){
+        out << "   WARNING";
+    }
+    out << endl;
+
+    out << "Blood Loss (失血量):      " << vitals.cumulBL << " mL";
+    if (vitals.cumulBL > 500){
+        out << "   WARNING";
+    }
+    out << endl;
+
+    return out;
 }

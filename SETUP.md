@@ -3,25 +3,11 @@
 BioSim OR is a surgery simulator that runs in the terminal, in English and Traditional Chinese.
 You get a random patient case, read each surgery step, and pick the right move while watching the patient's vital signs.
 
-There are two ways to try it:
-
-- **Option A:** run the ready-made game file (Windows only, nothing to install).
-- **Option B:** build the game yourself from the code (Windows, Mac or Linux).
+To try it, you build the game from the code (Windows, Mac or Linux).
 
 ---
 
-## Option A: Run the ready-made game (Windows)
-
-1. Get `biosim.exe` from Aurielle (it is not on GitHub).
-2. Double-click `biosim.exe`. A terminal window opens with the game.
-3. If Windows shows **"Windows protected your PC"**, click **More info**, then **Run anyway**.
-   The warning appears because the game is not signed, which is normal for a student project.
-
-That's it. Jump to [How to play](#how-to-play).
-
----
-
-## Option B: Build it yourself
+## Setup
 
 ### Step 1: Get the code
 
@@ -118,5 +104,4 @@ g++ -std=c++17 *.cpp -o build/biosim
 | Chinese text shows as `???` or strange symbols | Windows: rebuild with `/utf-8` in the command. Also try running the game in **Windows Terminal**. |
 | Chinese text shows as empty boxes | Your terminal font has no Chinese characters. Use Windows Terminal, or change the terminal font. |
 | `cannot open output file build\biosim.exe` | The `build` folder is missing. Run `mkdir build` first. |
-| The window closes right away (Option A) | That only happens after you choose `3` (Exit). If it closes on its own, open the game from a terminal instead: `.\biosim.exe` |
 

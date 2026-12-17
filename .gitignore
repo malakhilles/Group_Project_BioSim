@@ -1,0 +1,14 @@
+# Build files: they are made again every time the game is built,
+# and they only work on the computer that built them.
+
+# compiled pieces (Windows .obj, Mac/Linux .o)
+*.obj
+*.o
+
+# the finished game program
+*.exe
+biosim
+
+# extra files Visual Studio makes when building
+*.pdb
+*.ilk

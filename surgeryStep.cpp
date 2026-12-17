@@ -5,6 +5,7 @@
 // 遊戲題庫與類別的「實作檔」（Implementation）
 
 #include "surgeryStep.h"
+#include "patient.h"     // getPatientCase()：病人姓名、年齡與主訴
 #include <stdexcept>
 
 using namespace std;
@@ -299,9 +300,11 @@ vector<SurgeryStep> buildHerniaSteps() {
 CaseInfo herniaCase() {
     CaseInfo info;
     info.title = "Inguinal Hernia Repair (腹股溝疝氣修補術)";
-    info.name = "Mr. Lin (林先生)";
-    info.age = 55;
-    info.complaint = "Long history of heavy lifting. A bulge in the right groin gets bigger when coughing or standing and can be pushed back in. Diagnosis: inguinal hernia.\n長期搬重物。右側腹股溝有腫塊，咳嗽或站立時變大，可以推回去。診斷：腹股溝疝氣。";
+    // 病人姓名、年齡與主訴來自 patient.cpp 的病例 1
+    PatientCase patientCase = getPatientCase(1);
+    info.name = patientCase.name;
+    info.age = patientCase.age;
+    info.complaint = patientCase.description;
     info.tips = {
         "The inguinal ligament runs from the hip bone (ASIS) to the pubic tubercle. The femoral vessels lie just below it.\n腹股溝韌帶從髂前上棘（ASIS）延伸到恥骨結節，股血管就在它的正下方。",
         "Protect the ilioinguinal nerve and the spermatic cord.\n保護髂腹股溝神經和精索。",
@@ -468,9 +471,11 @@ vector<SurgeryStep> buildPCISteps() {
 CaseInfo pciCase() {
     CaseInfo info;
     info.title = "AMI - PCI (急性心肌梗塞 - 經皮冠狀動脈介入治療)";
-    info.name = "Mr. Chen (陳先生)";
-    info.age = 62;
-    info.complaint = "Brought to the ER with crushing chest pain and cold sweats. ECG shows ST elevation in the anterior leads. Diagnosis: acute myocardial infarction (AMI), emergency PCI needed.\n因胸口壓迫性劇痛和冒冷汗被送到急診，心電圖顯示前壁導程 ST 段上升。診斷：急性心肌梗塞（AMI），需要緊急 PCI。";
+    // 病人姓名、年齡與主訴來自 patient.cpp 的病例 2
+    PatientCase patientCase = getPatientCase(2);
+    info.name = patientCase.name;
+    info.age = patientCase.age;
+    info.complaint = patientCase.description;
     info.tips = {
         "In the groin, remember NAVEL (lateral to medial): Nerve, Artery, Vein.\n在腹股溝記住口訣 NAVEL（由外到內）：神經、動脈、靜脈。",
         "Always advance wires and catheters under imaging (fluoroscopy).\n推進導絲和導管時，一定要在透視影像導引下進行。",

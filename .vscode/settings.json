@@ -1,0 +1,9 @@
+{
+    // Hide build files in the VS Code file explorer (they are still on disk)
+    "files.exclude": {
+        "**/*.obj": true,
+        "**/*.o": true,
+        "**/*.pdb": true,
+        "**/*.ilk": true
+    }
+}

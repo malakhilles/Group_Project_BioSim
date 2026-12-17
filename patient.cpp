@@ -1,4 +1,4 @@
-// newpatient.cpp
+// patient.cpp
 
 #include <iostream>
 #include <iomanip>

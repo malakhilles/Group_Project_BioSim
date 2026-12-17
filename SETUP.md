@@ -1,5 +1,7 @@
 # BioSim OR: How to set up and play (console version)
 
+**English** | [繁體中文](SETUP.zh-TW.md)
+
 BioSim OR is a surgery simulator that runs in the terminal, in English and Traditional Chinese.
 You get a random patient case, read each surgery step, and pick the right move while watching the patient's vital signs.
 

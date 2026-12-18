@@ -15,3 +15,6 @@ biosim
 # extra files Visual Studio makes when building
 *.pdb
 *.ilk
+
+# fonts downloaded by web/pack.py (big, can be downloaded again)
+web/.fontcache/

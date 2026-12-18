@@ -251,6 +251,10 @@ function drawMonitor(s, bleeding, picked, kind) {
     foot.append(el('b', '', t('HINT', '提示')), document.createTextNode(pickText(hint.text)));
   } else if (locked) {
     foot.textContent = t('Your choice is marked on the monitor.', '你的選擇已標示在螢幕上。');
+  } else if (matchMedia('(pointer: coarse)').matches) {
+    // phones and tablets: there is no pointer to hover with
+    foot.textContent = t('Letters A, B and C show where each choice happens. Tap a choice or a marker to choose it.',
+      '字母 A、B、C 標示每個選項的位置。點選項或螢幕上的標記就能選擇。');
   } else {
     foot.textContent = t('Point at a choice in Dr. Mei\u2019s box to see where it happens. Click a marker to choose it.',
       '把游標移到梅醫師的選項上，就能看到位置；也可以直接點螢幕上的標記。');
@@ -461,6 +465,8 @@ const actions = {
 document.addEventListener('click', (e) => {
   const langBtn = e.target.closest('[data-lang]');
   if (langBtn) { setLanguage(langBtn.dataset.lang); return; }
+  // "Play anyway" on the turn-your-phone message: hide it until the page is opened again
+  if (e.target.closest('#rotate-ok')) { document.body.classList.add('rotate-ok'); return; }
   const btn = e.target.closest('[data-action]');
   if (btn && game) actions[btn.dataset.action]();
 });

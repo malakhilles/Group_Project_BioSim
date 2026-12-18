@@ -317,6 +317,52 @@ body.lang-zh .chat-row { font-size: 17px; line-height: 1.35; }
 .glossary-list dd { margin: 2px 0 0; color: var(--gray-text); line-height: 1.4; }
 
 @media (prefers-reduced-motion: reduce) {
-  .bob { animation: none; }
+  .bob, .rotate-hint .rotate-icon { animation: none; }
   .btn, .option { transition: none; }
+}
+
+/* ----- Phones and tablets (touch screens) -----
+   The game is one fixed 1312 x 816 screen that shrinks to fit, so on a phone
+   everything is small. Here the things you tap get bigger. A computer with a
+   mouse never sees these rules. */
+@media (pointer: coarse) {
+  /* taller choices in Dr. Mei's box: the box grows up a little, the monitor gets shorter */
+  .monitor { height: 434px; gap: 4px; padding: 6px 12px 6px; }
+  .dialogue { height: 256px; }
+  .dialogue-text { padding: 10px 18px; gap: 4px; }
+  .chat { gap: 6px; margin-top: 2px; }
+  .chat-row { min-height: 45px; padding: 4px 12px; gap: 12px; font-size: 19px; }
+  body.lang-zh .chat-row { font-size: 19px; }
+  .chat-key { width: 34px; height: 34px; font-size: 23px; }
+  .dialogue-actions { padding: 14px 16px; }
+  .dialogue-actions .btn { min-height: 60px; font-size: 19px; }
+
+  /* markers on the monitor: a bit bigger, and a round tap area wider than the marker */
+  .mon-target { width: 56px; height: 56px; background: transparent; clip-path: circle(50%); }
+  .mon-target::before {
+    content: ""; position: absolute; inset: 8px; background: var(--navy);
+    clip-path: polygon(25% 0, 75% 0, 100% 25%, 100% 75%, 75% 100%, 25% 100%, 0 75%, 0 25%);
+  }
+  .mon-target span { position: relative; width: 32px; height: 32px; font-size: 23px; }
+  .mon-target.lit { animation: none; }
+  .mon-target.lit::before { animation: glow .6s steps(2) infinite; }
+
+  /* a finger leaves "hover" stuck after a tap, so buttons don't jump */
+  .btn:hover, .home-btn:hover { transform: none; }
+}
+
+/* ----- Turn your phone: a phone held upright shows this instead of a tiny game ----- */
+.rotate-hint {
+  display: none; position: fixed; inset: 0; z-index: 100;
+  flex-direction: column; align-items: center; justify-content: center; gap: 18px;
+  padding: 32px; text-align: center;
+  background: var(--teal);
+  background-image: radial-gradient(var(--teal-dark) 2px, transparent 2px);
+  background-size: 24px 24px;
+}
+.rotate-icon { animation: bob .9s steps(2) infinite; }
+.rotate-title { font-size: 26px; font-weight: 700; }
+.rotate-text { font-size: 17px; line-height: 1.5; max-width: 320px; }
+@media (orientation: portrait) and (pointer: coarse) and (max-width: 700px) {
+  body:not(.rotate-ok) .rotate-hint { display: flex; }
 }

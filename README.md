@@ -5,6 +5,8 @@
 1. Click the link above, then click the **Download raw file** button (the ⬇ icon at the top right of the file).
 2. Double-click the downloaded **BioSimOR.html**. It opens in your web browser and plays offline, with nothing to install.
 
+> **💻 Best played on a computer (PC or laptop).** The game is one wide screen made for a mouse and keyboard. It also works on a phone held sideways, but everything is smaller there.
+
 A surgery simulator that runs in the terminal, written in C++, in English and Traditional Chinese.
 You get a random patient case (inguinal hernia repair or heart PCI), read each surgery step, and pick the right move while watching the patient's vital signs. Mistakes make the vitals worse; at the end you get a grade from S to F.
 
@@ -21,6 +23,8 @@ Open **`web/index.html`** in a web browser (double-click it). Nothing needs to b
 - The same C++ engine runs the game. It is compiled to WebAssembly into `web/biosim.js`, so the rules, steps and grades are exactly the same as the console game.
 - The screen is one fixed operating room: vital signs on the left, a monitor that shows a zoomed pixel-art view of the body for each step, and Dr. Mei's box at the bottom with the choices.
 - Pick **English** or **中文** in the top-right corner. Only one language is shown at a time.
+- **Recommended: play on a computer.** With a mouse, pointing at a choice lights up its spot on the monitor before you pick, and the keyboard shortcuts work.
+- **On a phone:** turn it sideways. Held upright, the game shows a "Turn your phone sideways" message (you can tap **Play anyway**). On touch screens the choices in Dr. Mei's box are taller and the A/B/C markers are easier to tap. There is no hover on a phone, so tapping a choice picks it straight away.
 - To share the game with someone who doesn't have the code, send **`web/dist/BioSimOR.html`**. It is one file with the engine, pictures and fonts packed inside, and it plays offline. Make it again with `python web/pack.py`.
 - See [SETUP.md](SETUP.md#website-version) for the controls, sharing the single file, and how to rebuild `biosim.js` after changing the C++ code.
 
@@ -72,7 +76,7 @@ Group_Project_BioSim/
 | `web/bridge.cpp` | The website's link to the engine. Wraps one surgery in a `WebGame` object the page can call (start, choose, stop the bleeding, hint, quit) and returns the game state as JSON. It only reads the engine; it does not change the rules. |
 | `web/game.js` | Runs the website screens: main menu, pre-op briefing, operating room, post-op report and glossary. Shows only the chosen language, adds the home button (retry or back to menu), and passes every choice to the engine. |
 | `web/monitor.js` | Draws the monitor in the operating room: a zoomed pixel-art view of the body for each of the 10 steps, plus the bleeding emergency. Markers A, B and C show where each choice happens and light up together with the choices in Dr. Mei's box. |
-| `web/index.html`, `web/style.css` | The page layout and its pixel style. The game is one fixed 1312 x 816 screen that scales to fit the window, so it never scrolls. |
+| `web/index.html`, `web/style.css` | The page layout and its pixel style. The game is one fixed 1312 x 816 screen that scales to fit the window, so it never scrolls. On touch screens `style.css` makes the choices and markers bigger, and `index.html` has the "Turn your phone sideways" message for phones held upright. |
 | `web/pack.py` | Makes `web/dist/BioSimOR.html`: puts the page, the scripts, the engine, the pictures (as smaller WebP) and the fonts (only the characters the game uses) into one HTML file that works with no internet. Needs `pip install fonttools pillow`. |
 
 ## How the files connect

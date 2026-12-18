@@ -1,5 +1,10 @@
 # BioSim OR
 
+## ⬇ [Download the game (BioSimOR.html)](web/dist/BioSimOR.html)
+
+1. Click the link above, then click the **Download raw file** button (the ⬇ icon at the top right of the file).
+2. Double-click the downloaded **BioSimOR.html**. It opens in your web browser and plays offline, with nothing to install.
+
 A surgery simulator that runs in the terminal, written in C++, in English and Traditional Chinese.
 You get a random patient case (inguinal hernia repair or heart PCI), read each surgery step, and pick the right move while watching the patient's vital signs. Mistakes make the vitals worse; at the end you get a grade from S to F.
 

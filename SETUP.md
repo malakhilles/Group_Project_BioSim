@@ -10,7 +10,7 @@ There are two versions:
 - **Console version:** you build the game from the code (Windows, Mac or Linux). See [Setup](#setup).
 - **Website version:** open one file in your browser, nothing to install. See [Website version](#website-version).
 
-**Just want to play?** Get the single file **`BioSimOR.html`** (in `web/dist/`, or ask us for it) and double-click it. You don't need the code or the internet.
+**Just want to play?** Get the single file **`BioSimOR.html`** (in `web/dist/`, or ask us for it) and double-click it. You don't need the code or the internet. On a phone, see [Play on a phone](#play-on-a-phone).
 
 ---
 
@@ -130,6 +130,28 @@ Keep the internet on the first time: the pixel fonts come from Google Fonts. Wit
 
 The rules, the vital signs and the grades are the same as in the console game.
 
+### Play on a phone
+
+A computer is recommended, but you can also play on a phone held sideways.
+
+Opening the downloaded `BioSimOR.html` in the iPhone **Files** app (or an Android file manager) only shows text or a blank preview. The game has to run in a browser, and phone browsers only open games from a web address. So let your computer send the game to the phone:
+
+1. Connect the computer and the phone to the **same Wi-Fi**. If that Wi-Fi stops devices from reaching each other (common at schools and offices), turn on the phone's **Personal Hotspot** and connect the computer to it.
+2. Find the computer's address:
+   - **Windows:** run `ipconfig` and look for **IPv4 Address** under Wi-Fi, for example `172.20.10.3`.
+   - **Mac:** run `ipconfig getifaddr en0`.
+3. On the computer, in the project folder, run (needs **Python 3**; on Mac type `python3`):
+   ```
+   python -m http.server 8000 --directory web/dist
+   ```
+   If you only have the single file, run `python -m http.server 8000` in the folder that has `BioSimOR.html`.
+   On Windows, click **Allow** if asked. On a hotspot Windows calls the network **Public**, so tick **Public networks** too.
+4. On the phone, open **Safari** (iPhone) or **Chrome** (Android) and go to `http://<the address>:8000/BioSimOR.html`, for example `http://172.20.10.3:8000/BioSimOR.html`.
+5. Turn the phone sideways and play. For an icon on the home screen: **Share → Add to Home Screen** (Safari) or **⋮ → Add to Home screen** (Chrome).
+6. When you are done, press `Ctrl+C` on the computer. The link only works while this command is running.
+
+On a phone there is no hover: tapping a choice or a marker picks it straight away.
+
 ### Share it as one file
 
 **`web/dist/BioSimOR.html`** is the whole website game in one file: the engine, the pictures and the fonts are all inside. Send just this file to a friend (by chat, email or a USB stick). They double-click it and play, with no code, no install and no internet.
@@ -166,4 +188,6 @@ The first run needs the internet: it downloads the two fonts into `web/.fontcach
 | Website: stuck on "Loading the operating room…" or "Could not load the game engine" | `web/biosim.js` is missing. Download the code again, or rebuild it (see Website version). |
 | Website: the letters look plain, not pixel style | `index.html` loads the fonts from the internet. Connect and reload the page, or play `web/dist/BioSimOR.html`, which has the fonts inside. |
 | Website: the single file plays an older version | It was made before your changes. Run `python web/pack.py` again. |
+| Phone: the game shows up as text or a blank page | The Files app can't run the game. Open it in Safari or Chrome through your computer (see Play on a phone). |
+| Phone: Safari or Chrome can't connect | Check that the phone and the computer are on the same Wi-Fi or hotspot, the `http.server` command is still running, and Windows Firewall allows Python on **Public** networks. The address can change when you reconnect, so check it again with `ipconfig`. |
 

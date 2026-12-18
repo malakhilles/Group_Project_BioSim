@@ -5,7 +5,7 @@
 1. Click the link above, then click the **Download raw file** button (the ⬇ icon at the top right of the file).
 2. Double-click the downloaded **BioSimOR.html**. It opens in your web browser and plays offline, with nothing to install.
 
-> **💻 Best played on a computer (PC or laptop).** The game is one wide screen made for a mouse and keyboard. It also works on a phone held sideways, but everything is smaller there.
+> **💻 Best played on a computer (PC or laptop).** The game is one wide screen made for a mouse and keyboard. It also works on a phone held sideways, but everything is smaller there. A phone can't open the downloaded file from its Files app: see **[Play on a phone](SETUP.md#play-on-a-phone)** ([中文](SETUP.zh-TW.md#在手機上玩)).
 
 A surgery simulator that runs in the terminal, written in C++, in English and Traditional Chinese.
 You get a random patient case (inguinal hernia repair or heart PCI), read each surgery step, and pick the right move while watching the patient's vital signs. Mistakes make the vitals worse; at the end you get a grade from S to F.
@@ -24,7 +24,7 @@ Open **`web/index.html`** in a web browser (double-click it). Nothing needs to b
 - The screen is one fixed operating room: vital signs on the left, a monitor that shows a zoomed pixel-art view of the body for each step, and Dr. Mei's box at the bottom with the choices.
 - Pick **English** or **中文** in the top-right corner. Only one language is shown at a time.
 - **Recommended: play on a computer.** With a mouse, pointing at a choice lights up its spot on the monitor before you pick, and the keyboard shortcuts work.
-- **On a phone:** turn it sideways. Held upright, the game shows a "Turn your phone sideways" message (you can tap **Play anyway**). On touch screens the choices in Dr. Mei's box are taller and the A/B/C markers are easier to tap. There is no hover on a phone, so tapping a choice picks it straight away.
+- **On a phone:** turn it sideways. Held upright, the game shows a "Turn your phone sideways" message (you can tap **Play anyway**). On touch screens the choices in Dr. Mei's box are taller and the A/B/C markers are easier to tap. There is no hover on a phone, so tapping a choice picks it straight away. To open the game on a phone, your computer sends it over Wi-Fi: see [Play on a phone](SETUP.md#play-on-a-phone).
 - To share the game with someone who doesn't have the code, send **`web/dist/BioSimOR.html`**. It is one file with the engine, pictures and fonts packed inside, and it plays offline. Make it again with `python web/pack.py`.
 - See [SETUP.md](SETUP.md#website-version) for the controls, sharing the single file, and how to rebuild `biosim.js` after changing the C++ code.
 

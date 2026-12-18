@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BioSim OR</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600;700&family=Noto+Sans+TC:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<!-- The whole game is one fixed 1312 x 816 screen that game.js scales to fit the window -->
+<main id="stage" class="stage">
+
+  <!-- ===== LANGUAGE (top-right corner on every screen) ===== -->
+  <div class="chip chip-cream lang-box" role="group" aria-label="Language 語言">
+    <button class="lang-btn" type="button" data-lang="en" lang="en">English</button>
+    <button class="lang-btn" type="button" data-lang="zh" lang="zh-Hant">中文</button>
+  </div>
+
+  <!-- ===== LOADING ===== -->
+  <section id="screen-loading" class="screen center-screen">
+    <p class="big-text" data-en="Loading the operating room…" data-zh="手術室準備中…"></p>
+  </section>
+
+  <!-- ===== MAIN MENU ===== -->
+  <section id="screen-menu" class="screen center-screen" hidden>
+    <div class="panel menu-panel">
+      <div class="logo">
+        <svg class="px" width="64" height="64" viewBox="0 0 8 8" aria-hidden="true"><rect x="3" y="0" width="2" height="8" fill="#F08A9B"/><rect x="0" y="3" width="8" height="2" fill="#F08A9B"/><rect x="3" y="3" width="2" height="2" fill="#F4EBDD"/></svg>
+        <h1>BioSim OR</h1>
+      </div>
+      <p class="subtitle" data-en="You are the surgeon. Read each step, choose wisely, and keep your patient alive." data-zh="你是主刀醫師。仔細閱讀每個步驟，做出正確選擇，讓病人平安度過手術。"></p>
+      <div class="menu-buttons">
+        <button class="btn btn-yellow" data-action="start" data-en="[1] Start a random surgery" data-zh="[1] 開始隨機手術"></button>
+        <button class="btn btn-blue" data-action="glossary" data-en="[2] Glossary" data-zh="[2] 術語表"></button>
+      </div>
+      <p class="muted"><span data-en="Surgeries completed:" data-zh="已完成手術："></span> <strong id="menu-total">0</strong></p>
+    </div>
+  </section>
+
+  <!-- ===== BRIEFING ===== -->
+  <section id="screen-briefing" class="screen page-screen" hidden>
+    <div class="panel page-panel">
+      <div class="panel-head"><h2 data-en="PRE-OP BRIEFING" data-zh="術前簡報"></h2></div>
+      <div class="panel-body briefing">
+        <div class="briefing-patient">
+          <img class="portrait-patient" id="brief-portrait" src="assets/patient-hernia.png" alt="">
+          <div>
+            <p class="tag tag-yellow" id="brief-title"></p>
+            <h3 id="brief-patient"></h3>
+          </div>
+        </div>
+        <div id="brief-complaint"></div>
+        <div class="brief-cols">
+          <div>
+            <h4 data-en="Tips" data-zh="提示"></h4>
+            <ol id="brief-tips" class="list"></ol>
+          </div>
+          <div>
+            <h4 data-en="Surgical map" data-zh="手術流程"></h4>
+            <ul id="brief-map" class="list map"></ul>
+          </div>
+        </div>
+        <div class="row-end">
+          <button class="btn btn-yellow" data-action="enter" data-en="Enter the OR ▶" data-zh="進入手術室 ▶"></button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== OPERATING ROOM ===== -->
+  <section id="screen-or" class="screen or-screen" hidden>
+
+    <!-- the room picture; the arrow and blood mark the incision site for each case -->
+    <div class="or-bg" id="or-bg">
+      <!-- arrow and blood at the incision site -->
+      <svg class="px site-arrow bob" viewBox="0 0 5 6" aria-hidden="true"><rect x="2" y="0" width="1" height="3" fill="#F6C543"/><rect x="0" y="3" width="5" height="1" fill="#F6C543"/><rect x="1" y="4" width="3" height="1" fill="#F6C543"/><rect x="2" y="5" width="1" height="1" fill="#F6C543"/></svg>
+      <div class="site-blood" id="blood" hidden></div>
+    </div>
+
+    <!-- top row: logo, case, hints, errors (the language box sits at the end of this row) -->
+    <div class="topbar">
+      <div class="chip chip-dark logo-chip">
+        <svg class="px" width="28" height="28" viewBox="0 0 8 8" aria-hidden="true"><rect x="3" y="0" width="2" height="8" fill="#F08A9B"/><rect x="0" y="3" width="8" height="2" fill="#F08A9B"/><rect x="3" y="3" width="2" height="2" fill="#F4EBDD"/></svg>
+        <span>BioSim OR</span>
+      </div>
+      <!-- home: asks first, then retry the case or go back to the menu -->
+      <button class="chip chip-dark home-btn" id="home-btn" data-action="home" data-label-en="Home" data-label-zh="主選單">
+        <svg class="px" width="32" height="32" viewBox="0 0 8 8" aria-hidden="true"><rect x="3" y="0" width="2" height="1" fill="#F4EBDD"/><rect x="2" y="1" width="4" height="1" fill="#F4EBDD"/><rect x="1" y="2" width="6" height="1" fill="#F4EBDD"/><rect x="0" y="3" width="8" height="1" fill="#F4EBDD"/><rect x="1" y="4" width="6" height="4" fill="#F4EBDD"/><rect x="3" y="5" width="2" height="3" fill="#F6C543"/></svg>
+      </button>
+      <div class="chip chip-cream case-chip">
+        <span class="tag tag-yellow" data-en="CASE" data-zh="病例"></span>
+        <span id="or-patient" class="case-name"></span>
+        <span id="or-surgery" class="case-title"></span>
+      </div>
+      <div class="chip chip-yellow"><span data-en="HINTS" data-zh="提示"></span><strong id="or-hints">2</strong></div>
+      <div class="chip chip-pink"><span data-en="ERRORS" data-zh="失誤"></span><strong id="or-errors">0</strong></div>
+    </div>
+
+    <!-- vital signs, top-left over the room -->
+    <section class="panel vitals-panel" aria-label="Vital signs">
+      <div class="panel-head"><h2 data-en="VITAL SIGNS" data-zh="生命徵象"></h2><span id="vit-status" class="status"></span></div>
+      <div class="vitals" id="vitals"></div>
+    </section>
+
+    <!-- the surgical monitor: a zoomed pixel view of the body part for this step (drawn by monitor.js) -->
+    <section class="monitor" id="monitor" aria-label="Surgical monitor">
+      <div class="monitor-head">
+        <span class="tag tag-yellow" id="step-id"></span>
+        <h2 id="step-title" class="step-title"></h2>
+        <span class="mon-live" data-en="LIVE" data-zh="即時"></span>
+      </div>
+      <div class="step-progress">
+        <div class="pips" id="pips" aria-hidden="true"></div>
+        <span class="step-count" id="step-count"></span>
+      </div>
+      <div class="monitor-screen" id="mon-screen">
+        <canvas id="mon-canvas" width="198" height="150" aria-hidden="true"></canvas>
+        <svg class="mon-lines" width="396" height="300" aria-hidden="true"></svg>
+        <div class="mon-labels"></div>
+        <div class="mon-targets"></div>
+      </div>
+      <p class="monitor-foot" id="mon-foot"></p>
+    </section>
+
+    <!-- the doctor's dialogue box at the bottom -->
+    <div class="dialogue">
+      <div class="dialogue-portrait">
+        <img src="assets/doctor.png" alt="The attending doctor in a white coat, surgical mask and nurse cap">
+      </div>
+      <div class="dialogue-text">
+        <div class="dialogue-name"><span data-en="DR. MEI · ATTENDING" data-zh="梅醫師・主治醫師"></span><span class="tag" id="dlg-tag"></span></div>
+        <div id="dlg-text" aria-live="polite"></div>
+        <!-- the choices, like a game chat list: the one under the pointer lights up -->
+        <div class="chat" id="dlg-choices" role="group" aria-label="Choices"></div>
+      </div>
+      <div class="dialogue-actions">
+        <button class="btn btn-yellow" id="dlg-continue" data-action="continue" hidden data-en="Continue ▶" data-zh="繼續 ▶"></button>
+        <div class="tools" id="step-tools">
+          <button class="btn btn-yellow btn-small" data-action="hint" data-en="[H] Hint" data-zh="[H] 提示"></button>
+          <button class="btn btn-blue btn-small" data-action="glossary" data-en="[G] Glossary" data-zh="[G] 術語表"></button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== POST-OP REPORT ===== -->
+  <section id="screen-summary" class="screen page-screen" hidden>
+    <div class="panel page-panel">
+      <div class="panel-head" id="sum-head"><h2 data-en="POST-OP REPORT" data-zh="術後報告"></h2></div>
+      <div class="panel-body summary">
+        <div class="red-alert" id="sum-alert" hidden>
+          <p class="alert-title" data-en="RED ALERT" data-zh="紅色警報"></p>
+          <p><span data-en="The patient did not survive." data-zh="病人沒有撐過手術。"></span> <span id="sum-reason"></span></p>
+        </div>
+        <div class="summary-top">
+          <div class="grade" id="sum-grade">S</div>
+          <div>
+            <p class="tag tag-yellow" id="sum-title"></p>
+            <h3 id="sum-outcome"></h3>
+            <p><span data-en="Mistakes:" data-zh="失誤次數："></span> <strong id="sum-errors"></strong></p>
+          </div>
+        </div>
+        <div class="brief-cols">
+          <div>
+            <h4 data-en="Complications" data-zh="併發症"></h4>
+            <ul id="sum-comps" class="list"></ul>
+            <h4 data-en="Final vital signs" data-zh="最終生命徵象"></h4>
+            <div class="vitals vitals-small" id="sum-vitals"></div>
+          </div>
+          <div>
+            <h4 data-en="What to remember" data-zh="學習重點"></h4>
+            <ol id="sum-takeaways" class="list"></ol>
+          </div>
+        </div>
+        <div class="row-end">
+          <button class="btn btn-yellow" data-action="menu" data-en="Back to menu" data-zh="回主選單"></button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== GLOSSARY (pop-up) ===== -->
+  <div class="overlay" id="glossary" hidden>
+    <div class="panel glossary-panel" role="dialog" aria-modal="true" aria-labelledby="gl-title">
+      <div class="panel-head">
+        <h2 id="gl-title" data-en="GLOSSARY" data-zh="術語表"></h2>
+        <button class="btn btn-pink btn-small" data-action="close-glossary" data-en="Close" data-zh="關閉"></button>
+      </div>
+      <dl class="panel-body glossary-list" id="gl-list"></dl>
+    </div>
+  </div>
+
+  <!-- ===== LEAVE THE SURGERY? (pop-up) ===== -->
+  <div class="overlay" id="confirm-home" hidden>
+    <div class="panel confirm-panel" role="alertdialog" aria-modal="true" aria-labelledby="ch-title" aria-describedby="ch-text">
+      <div class="panel-head">
+        <h2 id="ch-title" data-en="ARE YOU SURE?" data-zh="確定嗎？"></h2>
+      </div>
+      <div class="panel-body">
+        <p id="ch-text" class="confirm-text" data-en="Your progress in this surgery won't be saved." data-zh="這次手術的進度將不會被儲存。"></p>
+        <div class="confirm-actions">
+          <button class="btn btn-yellow" data-action="retry" data-en="Retry this case" data-zh="重新開始此病例"></button>
+          <button class="btn btn-pink" data-action="menu" data-en="Back to menu" data-zh="回主選單"></button>
+          <button class="btn btn-blue" data-action="close-home" data-en="Keep operating" data-zh="繼續手術"></button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</main>
+<script src="biosim.js"></script>
+<script src="monitor.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

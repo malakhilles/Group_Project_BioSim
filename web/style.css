@@ -1,0 +1,322 @@
+/* style.css
+   Pixel look for the BioSim OR website.
+   Colors come from the Toca Boca Doctor palette.
+   The game is one fixed 1312 x 816 screen (the size of the OR picture);
+   game.js scales it to fit the window, so the page never scrolls. */
+
+:root {
+  --teal: #8ED1C6;
+  --teal-dark: #7FC6BA;
+  --cream: #F4EBDD;
+  --paper: #FFF9EE;
+  --yellow: #F6C543;
+  --pink: #F08A9B;
+  --pink-soft: #FBDDE2;
+  --red: #C8374A;
+  --red-text: #B42D40;
+  --blue: #8FD3E8;
+  --mint-soft: #D6F1EC;
+  --green: #2F8F83;
+  --navy: #1F2A3A;
+  --gray-text: #4A5566;
+  --zh-light: #CFE9E4;
+  --line: 4px;
+}
+
+* { box-sizing: border-box; }
+
+html, body { margin: 0; height: 100%; overflow: hidden; background: var(--navy); }
+
+body {
+  color: var(--navy);
+  font-family: 'Pixelify Sans', 'Noto Sans TC', sans-serif;
+  font-size: 17px;
+}
+
+button { font: inherit; color: inherit; }
+h1, h2, h3, h4, p { margin: 0; }
+[hidden] { display: none !important; }
+svg.px { shape-rendering: crispEdges; display: block; }
+
+/* ----- The fixed game screen ----- */
+.stage {
+  position: fixed; left: 50%; top: 50%;
+  width: 1312px; height: 816px;
+  transform: translate(-50%, -50%) scale(var(--scale, 1));
+  overflow: hidden;
+  background: var(--teal);
+  background-image: radial-gradient(var(--teal-dark) 2px, transparent 2px);
+  background-size: 24px 24px;
+}
+.screen { position: absolute; inset: 0; }
+.center-screen { display: flex; align-items: center; justify-content: center; }
+.page-screen { padding: 104px 24px 24px; display: flex; }
+.big-text { font-size: 26px; }
+.muted { color: var(--gray-text); font-size: 15px; }
+
+/* Chinese mode: Chinese characters use Noto Sans TC (the pixel font has no Chinese) */
+body.lang-zh .main-line, body.lang-zh .list li { line-height: 1.5; }
+
+/* ----- Panels, chips, tags, buttons ----- */
+.panel { background: var(--cream); border: var(--line) solid var(--navy); box-shadow: 4px 4px 0 var(--navy); }
+.panel-head {
+  background: var(--navy); color: var(--cream);
+  min-height: 42px; padding: 6px 14px;
+  display: flex; align-items: center; gap: 10px;
+}
+.panel-head h2 { font-size: 18px; letter-spacing: 1px; }
+.panel-body { padding: 16px; }
+
+.chip { border: var(--line) solid var(--navy); box-shadow: 4px 4px 0 var(--navy); display: flex; align-items: center; gap: 10px; padding: 8px 16px; height: 72px; }
+.chip strong { font-size: 28px; }
+.chip-dark { background: var(--navy); color: var(--cream); font-size: 24px; font-weight: 700; }
+.chip-cream { background: var(--cream); }
+.chip-yellow { background: var(--yellow); }
+.chip-pink { background: var(--pink); }
+
+.tag { display: inline-block; padding: 2px 8px; font-size: 14px; font-weight: 700; color: var(--navy); background: var(--yellow); white-space: nowrap; }
+.tag-yellow { background: var(--yellow); border: 3px solid var(--navy); }
+
+.btn {
+  cursor: pointer; border: var(--line) solid var(--navy); box-shadow: 3px 3px 0 var(--navy);
+  padding: 10px 16px; font-size: 18px; font-weight: 700; min-height: 48px; color: var(--navy);
+  transition: transform .08s;
+}
+.btn:hover { transform: translate(-2px, -2px); }
+.btn:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0 var(--navy); }
+.btn:focus-visible, .option:focus-visible, .lang-btn:focus-visible { outline: 3px dashed var(--red); outline-offset: 3px; }
+.btn-small { font-size: 16px; min-height: 44px; padding: 6px 12px; }
+.btn-yellow { background: var(--yellow); }
+.btn-blue { background: var(--blue); }
+.btn-pink { background: var(--pink); }
+
+.list { margin: 6px 0 12px; padding-left: 24px; display: flex; flex-direction: column; gap: 6px; }
+.row-end { display: flex; justify-content: flex-end; margin-top: auto; }
+h4 { font-size: 18px; margin-top: 6px; }
+.main-line { line-height: 1.35; white-space: pre-line; }
+
+/* ----- Language box (top-right on every screen, in the same row as hints and errors) ----- */
+.lang-box { position: absolute; top: 16px; right: 24px; width: 214px; z-index: 5; gap: 6px; padding: 8px 10px; justify-content: center; }
+.lang-btn {
+  cursor: pointer; background: var(--paper); border: 3px solid var(--navy);
+  min-height: 44px; padding: 4px 12px; font-size: 17px; font-weight: 700; flex: 1;
+}
+.lang-btn[aria-pressed="true"] { background: var(--navy); color: var(--cream); }
+
+/* ----- Menu ----- */
+.menu-panel { width: 640px; padding: 32px; display: flex; flex-direction: column; gap: 20px; text-align: center; align-items: center; }
+.logo { display: flex; align-items: center; gap: 16px; }
+.logo h1 { font-size: 56px; letter-spacing: 2px; }
+.subtitle { font-size: 18px; line-height: 1.5; }
+.menu-buttons { display: flex; flex-direction: column; gap: 14px; width: 100%; }
+
+/* ----- Briefing and report pages ----- */
+.page-panel { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+.page-panel .panel-body { flex: 1; min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: 14px; }
+.briefing-patient { display: flex; align-items: center; gap: 18px; }
+.briefing-patient h3 { font-size: 28px; margin-top: 8px; }
+/* patient headshot: the man for the hernia, the woman for the heart attack (AMI/PCI) */
+.portrait-patient { width: 126px; height: 141px; flex-shrink: 0; border: var(--line) solid var(--navy); box-shadow: 4px 4px 0 var(--navy); background: var(--cream); }
+.brief-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+.map { list-style: none; padding-left: 0; }   /* the step text already has its number */
+/* bigger text on the pre-op briefing so the case is easy to read */
+#screen-briefing .panel-head h2 { font-size: 22px; }
+#screen-briefing .panel-body { gap: 18px; padding: 20px 24px; }
+#screen-briefing #brief-title { font-size: 20px; padding: 4px 10px; }
+.briefing-patient #brief-patient { font-size: 36px; }
+#brief-complaint .main-line { font-size: 22px; line-height: 1.45; }
+#screen-briefing h4 { font-size: 26px; }
+#screen-briefing .list { font-size: 21px; gap: 10px; margin-top: 10px; }
+#screen-briefing .list li { line-height: 1.4; }
+#screen-briefing .btn { font-size: 22px; min-height: 56px; padding: 10px 22px; }
+
+/* ----- Operating room ----- */
+/* each case has its own room picture: the man for the hernia, the woman for the heart attack (AMI/PCI) */
+.or-bg { position: absolute; inset: 0; background: url("assets/or-room-hernia.png") 0 0 / 1312px 816px no-repeat; }
+.or-screen.case-pci .or-bg { background-image: url("assets/or-room-pci.png"); }
+
+/* arrow and blood at the incision site (picture coordinates):
+   hernia = the opening in the drape over the lower belly, PCI = the opening in the drape at the groin */
+.site-arrow { position: absolute; left: 671px; top: 376px; width: 25px; height: 30px; }
+.site-blood { position: absolute; left: 664px; top: 426px; width: 40px; height: 8px; background: var(--red); }
+.or-screen.case-pci .site-arrow { left: 685px; top: 398px; }
+.or-screen.case-pci .site-blood { left: 679px; top: 448px; width: 36px; }
+.bob { animation: bob .9s steps(2) infinite; }
+@keyframes bob { 50% { transform: translateY(4px); } }
+
+/* red frame around the room when a vital sign is in the warning zone */
+.or-screen.warn::after { content: ""; position: absolute; inset: 0; box-shadow: inset 0 0 0 8px var(--red); pointer-events: none; }
+
+.topbar { position: absolute; top: 16px; left: 24px; right: 254px; display: flex; gap: 16px; }
+.home-btn { width: 72px; flex-shrink: 0; justify-content: center; padding: 0; cursor: pointer; transition: transform .08s; }
+.home-btn:hover { transform: translate(-2px, -2px); }
+.home-btn:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0 var(--navy); }
+.home-btn:focus-visible { outline: 3px dashed var(--red); outline-offset: 3px; }
+.case-chip { flex: 1; min-width: 0; }
+.case-name { font-size: 19px; font-weight: 600; white-space: nowrap; }
+.case-title { font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+
+/* same spot and size as the vitals box in the reference picture: x 33-466, y 103-399 with its shadow,
+   so it ends just above the patient's head */
+.vitals-panel { position: absolute; left: 33px; top: 103px; width: 430px; height: 293px; display: flex; flex-direction: column; }
+.vitals-panel .vitals { flex: 1; grid-auto-rows: 1fr; }
+.vitals-panel .vital { justify-content: space-between; }
+.status { margin-left: auto; color: var(--yellow); font-size: 15px; }
+.vitals { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; padding: 10px; }
+.vital { background: var(--paper); border: 3px solid var(--navy); padding: 8px 10px; display: flex; flex-direction: column; gap: 6px; }
+.vital.warn { background: var(--pink-soft); border-color: var(--red); }
+.vital-label { font-size: 15px; font-weight: 600; white-space: nowrap; }
+.vital-row { display: flex; align-items: baseline; gap: 6px; }
+.vital-value { font-size: 36px; font-weight: 700; line-height: 1; }
+.vital.warn .vital-value, .vital.warn .vital-flag { color: var(--red-text); }
+.vital-flag { margin-left: auto; font-size: 12px; font-weight: 700; }
+.bar { display: flex; gap: 3px; }
+.bar span { flex: 1; height: 10px; background: #E2D3BA; }
+.bar span.on { background: var(--green); }
+.vital.warn .bar span.on { background: var(--red); }
+.vitals-small { padding: 6px 0; }
+.vitals-small .vital-value { font-size: 26px; }
+
+/* ----- Surgical monitor (right side): drawn by monitor.js ----- */
+.monitor {
+  position: absolute; right: 24px; top: 104px; width: 428px; height: 462px;
+  display: flex; flex-direction: column; gap: 6px; padding: 8px 12px 10px;
+  background: #3A4556; color: var(--cream);
+  border: var(--line) solid var(--navy); box-shadow: 4px 4px 0 var(--navy), inset 0 3px 0 #56637A, inset 0 -3px 0 #2B3442;
+}
+.monitor-head { display: flex; align-items: center; gap: 10px; min-height: 30px; }
+.monitor .step-title { color: var(--cream); font-size: 18px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mon-live { margin-left: auto; font-size: 13px; font-weight: 700; color: #FF8A96; white-space: nowrap; }
+.mon-live::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 6px; background: #FF5A6B; animation: blink 1s steps(2) infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+.monitor .step-progress { padding: 0; }
+.monitor .step-count { color: #C5CFDC; }
+.monitor .pips span { border-color: #1F2A3A; }
+.monitor.bleeding { background: #6B2632; box-shadow: 4px 4px 0 var(--navy), inset 0 3px 0 #8E3A47, inset 0 -3px 0 #4E1A23; }
+.monitor.bleeding .tag { background: var(--pink); }
+
+.monitor-screen {
+  position: relative; width: 396px; height: 300px; flex-shrink: 0;
+  background: #0B1622; outline: 3px solid #0A0F16; box-shadow: 0 0 0 5px #2B3442;
+}
+.monitor-screen canvas { display: block; width: 396px; height: 300px; image-rendering: pixelated; }
+/* faint scan lines, like an old screen */
+.monitor-screen::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 3;
+  background: repeating-linear-gradient(rgba(0, 0, 0, .14) 0 1px, transparent 1px 4px);
+}
+.mon-lines { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+.mon-lines line { stroke: #CFE3EE; stroke-width: 2; stroke-dasharray: 2 2; shape-rendering: crispEdges; }
+.mon-lines rect { fill: #CFE3EE; shape-rendering: crispEdges; }
+.mon-labels, .mon-targets { position: absolute; inset: 0; }
+.mon-labels { z-index: 2; pointer-events: none; }
+.mon-label {
+  position: absolute; white-space: nowrap; padding: 1px 6px;
+  font-size: 14px; font-weight: 600; line-height: 1.25; color: var(--cream);
+  background: rgba(11, 22, 34, .88); border: 2px solid #8FB3C9;
+}
+.mon-label.plain { border-color: transparent; background: rgba(11, 22, 34, .7); color: #C5CFDC; }
+body.lang-zh .mon-label { font-size: 14px; }
+
+/* markers A, B, C on the monitor; the same color as the choice in Dr. Mei's box */
+.mon-targets { z-index: 4; }
+.mon-target {
+  --key: #8ED1C6;
+  position: absolute; width: 34px; height: 34px; padding: 0; border: 0; cursor: pointer;
+  transform: translate(-50%, -50%); background: var(--navy);
+  clip-path: polygon(25% 0, 75% 0, 100% 25%, 100% 75%, 75% 100%, 25% 100%, 0 75%, 0 25%);
+  display: flex; align-items: center; justify-content: center; transition: transform .08s, opacity .08s;
+}
+.mon-target span {
+  width: 26px; height: 26px; display: flex; align-items: center; justify-content: center;
+  background: var(--key); color: var(--navy); font-size: 19px; font-weight: 400; line-height: 1;
+  clip-path: polygon(25% 0, 75% 0, 100% 25%, 100% 75%, 75% 100%, 25% 100%, 0 75%, 0 25%);
+}
+.mon-target.key-1 { --key: #F08A9B; }
+.mon-target.key-2 { --key: #8FD3E8; }
+.mon-target.lit { transform: translate(-50%, -50%) scale(1.25); animation: glow .6s steps(2) infinite; }
+.mon-target.lit span { background: #FFE36E; }
+@keyframes glow { 50% { background: #FFF6C2; } }
+.mon-target.dim { opacity: .45; }
+.mon-target.good span { background: #5FD3A8; }
+.mon-target.bad span { background: #FF5A6B; color: #fff; }
+.mon-target:disabled { cursor: default; }
+.mon-target:focus-visible { outline: none; transform: translate(-50%, -50%) scale(1.25); }
+
+.monitor-foot { font-size: 14px; line-height: 1.35; color: #C5CFDC; min-height: 38px; }
+.monitor-foot.hint { color: var(--navy); background: var(--yellow); padding: 4px 8px; font-weight: 600; }
+.monitor-foot.hint b { margin-right: 6px; }
+body.lang-zh .monitor-foot { line-height: 1.5; }
+
+/* shared by the monitor header */
+.step-title { flex: 1; min-width: 0; font-size: 18px; }
+.step-progress { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 16px 0; }
+.pips { display: flex; gap: 4px; }
+.pips span { width: 14px; height: 14px; border: 2px solid var(--navy); background: #E2D3BA; }
+.pips span.done { background: var(--teal); }
+.pips span.now { background: var(--yellow); }
+.step-count { font-size: 14px; font-weight: 700; color: var(--gray-text); white-space: nowrap; }
+
+/* ----- Dialogue box ----- */
+.dialogue {
+  position: absolute; left: 24px; right: 24px; bottom: 16px; height: 226px;
+  display: flex; background: var(--navy); color: var(--cream);
+  border: var(--line) solid var(--cream); box-shadow: 0 0 0 4px var(--navy), 6px 6px 0 4px rgba(31, 42, 58, .45);
+}
+.dialogue-portrait { width: 160px; flex-shrink: 0; background: var(--blue); border-right: var(--line) solid var(--cream); display: flex; justify-content: center; overflow: hidden; position: relative; }
+/* show the head and upper body of the full-body sprite, like a character portrait */
+.dialogue-portrait img { position: absolute; top: 8px; height: 300px; width: auto; image-rendering: pixelated; }
+.dialogue-text { flex: 1; min-width: 0; padding: 12px 18px; display: flex; flex-direction: column; gap: 6px; overflow: hidden; }
+.dialogue-name { display: flex; align-items: center; gap: 12px; color: var(--yellow); font-size: 18px; font-weight: 700; letter-spacing: 1px; }
+.dialogue .main-line { font-size: 19px; line-height: 1.3; }
+.dialogue .question { font-size: 18px; }
+
+/* the choices: a chat-style list; the row under the pointer (or keyboard focus) lights up */
+.chat { display: flex; flex-direction: column; gap: 3px; margin-top: 4px; }
+.chat-row {
+  --key: #8ED1C6;
+  display: flex; align-items: center; gap: 10px; width: 100%; padding: 3px 10px;
+  text-align: left; cursor: pointer; border: 0;
+  background: rgba(0, 0, 0, .38); color: #DADFE6;
+  font-size: 17px; line-height: 1.25; text-shadow: 2px 2px 0 rgba(0, 0, 0, .55);
+}
+.chat-row:nth-child(2) { --key: #F08A9B; }
+.chat-row:nth-child(3) { --key: #8FD3E8; }
+.chat-key {
+  flex-shrink: 0; width: 26px; height: 26px; display: flex; align-items: center; justify-content: center;
+  background: var(--key); color: var(--navy); font-size: 19px; font-weight: 400; line-height: 1; text-shadow: none;
+}
+.chat-text { flex: 1; min-width: 0; }
+.chat-row.lit, .chat-row:focus-visible { background: rgba(255, 255, 255, .17); color: #FFF27A; outline: none; }
+.chat-row.lit .chat-text::before, .chat-row:focus-visible .chat-text::before { content: "▶ "; }
+body.lang-zh .chat-row { font-size: 17px; line-height: 1.35; }
+.dialogue .note { color: var(--yellow); font-size: 16px; margin-top: 4px; }
+.dialogue .note + .note { margin-top: 0; }
+.dialogue-actions { display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-end; gap: 10px; padding: 16px; }
+.dialogue-actions .btn { border-color: var(--cream); }
+.tools { display: flex; flex-direction: column; gap: 10px; align-items: stretch; }
+
+/* ----- Report ----- */
+.summary-top { display: flex; gap: 24px; align-items: center; }
+.summary-top h3 { font-size: 26px; margin: 8px 0; }
+.grade { width: 110px; height: 110px; flex-shrink: 0; background: var(--yellow); border: var(--line) solid var(--navy); box-shadow: 4px 4px 0 var(--navy); display: flex; align-items: center; justify-content: center; font-size: 76px; font-weight: 700; }
+.grade.fail { background: var(--red); color: #fff; }
+.red-alert { background: var(--red); color: #fff; border: var(--line) solid var(--navy); padding: 12px 16px; display: flex; flex-direction: column; gap: 4px; }
+.alert-title { font-size: 26px; font-weight: 700; letter-spacing: 2px; }
+
+/* ----- Glossary pop-up ----- */
+.overlay { position: absolute; inset: 0; background: rgba(31, 42, 58, .6); display: flex; align-items: center; justify-content: center; padding: 104px 24px 24px; z-index: 10; }
+.confirm-panel { width: 660px; }
+.confirm-text { font-size: 20px; margin-bottom: 20px; }
+.confirm-actions { display: flex; gap: 12px; flex-wrap: wrap; }
+.glossary-panel { width: 760px; max-height: 100%; display: flex; flex-direction: column; }
+.glossary-panel .panel-head h2 { flex: 1; }
+.glossary-list { overflow-y: auto; margin: 0; }
+.glossary-list dt { font-weight: 700; font-size: 18px; margin-top: 16px; }
+.glossary-list dt:first-child { margin-top: 0; }
+.glossary-list dd { margin: 2px 0 0; color: var(--gray-text); line-height: 1.4; }
+
+@media (prefers-reduced-motion: reduce) {
+  .bob { animation: none; }
+  .btn, .option { transition: none; }
+}

@@ -113,7 +113,7 @@ Patient& Patient::useHint() {
     return *this;
 }
 
-// the non-const version lets other code call the funcitons of vitalSigns
+// the non-const version lets other code call the functions of vitalSigns
 vitalSigns& Patient::getVitals() {
     return vitals;
 }

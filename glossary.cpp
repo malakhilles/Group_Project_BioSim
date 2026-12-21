@@ -1,6 +1,6 @@
 // glossary.cpp
 // Implements the glossary menu. All terms are stored as plain data, in three groups:
-// hernia repair, AMI - PCI surery, and general / vital sign terms.
+// hernia repair, AMI - PCI surgery, and general/vital sign terms.
 // The definitions only explain what a word means.
 // Messages shown to the player are bilingual: "English 中文".
 
@@ -11,7 +11,7 @@
 
 using namespace std;
 
-// one term with its English and Chinese explaination
+// one term with its English and Chinese explanation
 struct GlossaryTerm {
     string term;
     string english;

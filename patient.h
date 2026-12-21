@@ -28,7 +28,7 @@ int getRandomCaseNumber();
 
 class Patient {
 public:
-      // builds a patient with a profile, the vital signs start as the default vitalSigns opject
+      // builds a patient with a profile, the vital signs start as the default vitalSigns object
       Patient(const std::string& patientName, int patientAge, const std::string& patientComplaint);
 
       // these functions return *this so the calls can be chained

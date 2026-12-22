@@ -17,19 +17,19 @@ enum Severity { CORRECT, MINOR, MODERATE, FATAL };
 
 // 單一選項的資料結構（struct 成員預設為 public）
 struct Option {
-    std::string text;              // 玩家看到的選項文字（中英雙語）
+    std::string text;              // 玩家看到的選項文字
     Severity severity = CORRECT;   // 選項嚴重程度
     VitalDelta delta;              // 對病人生命徵象的影響 {BP, HR, SpO2, 失血mL}
     std::string complication;      // 記錄在報告中的併發症（空字串代表無）
-    std::string feedback;          // 選完後顯示的回饋訊息（中英雙語）
+    std::string feedback;          // 選完後顯示的回饋訊息
     bool retry = false;            // true = 留在這一步重選；false = 進入下一步
 };
 
 // 病例資料：病人基本資料、術前簡報與術後報告內容（surgery.cpp 會用到）
 struct CaseInfo {
-    std::string title;                    // 手術名稱（中英雙語）
+    std::string title;                    // 手術名稱
     std::string name;                     // 病人姓名
-    std::string complaint;                // 主訴與診斷（中英雙語）
+    std::string complaint;                // 主訴與診斷
     int age = 0;                          // 病人年齡
     std::vector<std::string> tips;        // 術前的 3 個提示
     std::vector<std::string> stepMap;     // 5 個步驟的流程圖

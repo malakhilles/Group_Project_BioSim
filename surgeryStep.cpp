@@ -13,9 +13,7 @@ using namespace std;
 // 初始化 static 資料成員
 int SurgeryStep::totalStepsCreated = 0;
 
-// =====================================================================
-// SurgeryStep 類別實作
-// =====================================================================
+// SurgeryStep 
 
 // 預設建構子
 SurgeryStep::SurgeryStep()
@@ -35,9 +33,7 @@ SurgeryStep::SurgeryStep(const string& id, const string& title,
     ++totalStepsCreated;
 }
 
-// 解構子
 SurgeryStep::~SurgeryStep() {
-    // 無動態配置記憶體
 }
 
 // Getters
@@ -94,9 +90,7 @@ ostream& operator<<(ostream& out, const SurgeryStep& step) {
     return out;
 }
 
-// =====================================================================
 // 輔助與驗證
-// =====================================================================
 
 // 將 Severity 轉成中英文
 string severityToString(Severity severity) {
@@ -327,9 +321,9 @@ CaseInfo herniaCase() {
     return info;
 }
 
-// =====================================================================
+
 // 病例二：急性心肌梗塞心導管手術 AMI - PCI (步驟 P1 ~ P5)
-// =====================================================================
+
 
 vector<SurgeryStep> buildPCISteps() {
     vector<SurgeryStep> steps;
@@ -498,9 +492,9 @@ CaseInfo pciCase() {
     return info;
 }
 
-// =====================================================================
+
 // 緊急止血選項（當病人大量出血時觸發）
-// =====================================================================
+
 
 const vector<string>& hemostasisOptions() {
     static const vector<string> options = {
@@ -511,9 +505,9 @@ const vector<string>& hemostasisOptions() {
     return options;
 }
 
-// =====================================================================
+
 // 解剖名詞查表
-// =====================================================================
+
 
 const vector<pair<string, string>>& glossary() {
     static const vector<pair<string, string>> terms = {

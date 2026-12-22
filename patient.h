@@ -1,4 +1,5 @@
 // patient.h
+// Iris Feng, B14508012
 // Declares the Patient class, which stores a patient's profile, a vitalSigns object (composition),
 // complication log, remaining hints and error counts, plus a static counter of the surgeries performed.
 // Also declares the random patient cases: one case for each surgery.

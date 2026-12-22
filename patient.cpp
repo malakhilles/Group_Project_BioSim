@@ -1,14 +1,13 @@
 // patient.cpp
+// Iris Feng, B14508012
 // Part 1: the random patient cases (one case for each surgery).
 // Part 2: the Patient class. Every function that changes the patient returns *this,
 // so the calls can be chained. VitalSigns handles all printing and input.
 
-#include <iostream>
-#include <iomanip>
-#include <cstdlib>
-#include <sstream>
+#include <iostream>    // for cout, endl
+#include <cstdlib>     // for rand
 #include <string>
-#include <stdexcept>
+#include <stdexcept>   // for out_of_range
 #include "patient.h"
 using namespace std;
 

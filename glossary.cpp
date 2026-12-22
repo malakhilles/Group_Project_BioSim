@@ -1,4 +1,5 @@
 // glossary.cpp
+// Iris Feng, B14508012
 // Implements the glossary menu. All terms are stored as plain data, in three groups:
 // hernia repair, AMI - PCI surgery, and general/vital sign terms.
 // The definitions only explain what a word means.
@@ -24,9 +25,7 @@ struct GlossaryGroup {
     vector<GlossaryTerm> terms;
 };
 
-// =====================================================================
 // The data
-// =====================================================================
 
 static const vector<GlossaryGroup>& getGroups() {
     static const vector<GlossaryGroup> groups = {
@@ -229,9 +228,7 @@ static const vector<GlossaryGroup>& getGroups() {
     return groups;
 }
 
-// =====================================================================
 // Printing
-// =====================================================================
 
 // prints every term of one group, one term per block
 static void printGroup(const GlossaryGroup& group) {
@@ -251,7 +248,6 @@ static void waitEnter() {
     getline(cin, line);
 }
 
-// =====================================================================
 // The menu
 // =====================================================================
 

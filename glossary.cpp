@@ -249,7 +249,6 @@ static void waitEnter() {
 }
 
 // The menu
-// =====================================================================
 
 void openGlossary() {
     const vector<GlossaryGroup>& groups = getGroups();
@@ -278,18 +277,18 @@ void openGlossary() {
             continue;
         }
 
-        int choice = line[0] - '0';
+        int choice = line[0] - '0';            // turn the character into its number
         if (choice >= 1 && choice <= static_cast<int>(groups.size())) {
             printGroup(groups[choice - 1]);
             waitEnter();
         }
-        else if (choice == allChoice) {
+        else if (choice == allChoice) {        // every group, one after another
             for (size_t i = 0; i < groups.size(); ++i) {
                 printGroup(groups[i]);
             }
             waitEnter();
         }
-        else {
+        else {                                 // a digit that is not on the menu
             cout << "Please enter a number from 0 to " << allChoice << ". 請輸入 0 到 " << allChoice << " 的數字。\n";
         }
     }

@@ -1,12 +1,6 @@
 // inputUtil.h
-// Safe keyboard input for the whole game (used by consoleUI.cpp and main.cpp).
-// It always reads a WHOLE line, so a leftover Enter can never skip the next question,
-// and typing letters can never get the game stuck in an endless loop.
-//
-// Everything is in this header on purpose:
-// - getValidInput<T>() is a template, and the compiler needs its full code
-//   in every file that uses it
-// - waitEnter() is inline, so it can live in a header without "defined twice" errors
+// Safe keyboard input for the whole game, used by main.cpp and consoleUI.cpp.
+// All code lives in this header: a template and an inline function must be visible to every file that uses them.
 
 #ifndef INPUTUTIL_H
 #define INPUTUTIL_H
@@ -16,33 +10,31 @@
 #include <string>
 #include <stdexcept>
 
-// Reads one line and turns it into a value of type T (for example int or char).
-// Throws std::invalid_argument if the line is empty, is not a T,
-// or has extra characters after the value ("1abc", "1 2").
-// Throws std::runtime_error if the input is closed (Ctrl+Z / Ctrl+D).
+// Template: one function that reads a whole line as any type T (int in the menu, char for 1/2/3/H/G).
+// Throws invalid_argument for bad input ("abc", "1 2", empty) and runtime_error if input is closed.
 template <typename T>
 T getValidInput() {
     std::string line;
-    if (!std::getline(std::cin, line)) {
+    if (!std::getline(std::cin, line)) {          // whole line, so a leftover Enter never skips a question
         throw std::runtime_error("Input closed 輸入已結束");
     }
 
-    std::istringstream in(line);
+    std::istringstream in(line);                  // read the line the same way cin would
     T value;
-    if (!(in >> value)) {
+    if (!(in >> value)) {                         // not a T, e.g. letters when we want a number
         throw std::invalid_argument("Invalid input 輸入無效");
     }
 
     char extra;
-    if (in >> extra) {
+    if (in >> extra) {                            // extra characters after the value, e.g. "1abc"
         throw std::invalid_argument("Invalid input 輸入無效");
     }
 
     return value;
 }
 
-// Waits until the player presses Enter.
-// Throws std::runtime_error if the input is closed (Ctrl+Z / Ctrl+D).
+// Waits until the player presses Enter. Throws std::runtime_error if the input is closed (Ctrl+Z / Ctrl+D).
+// `inline` lets this function live in a header without a "defined twice" error.
 inline void waitEnter() {
     std::cout << "\nPress Enter to continue... 按 Enter 繼續";
     std::string line;

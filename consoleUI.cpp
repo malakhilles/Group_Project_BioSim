@@ -1,6 +1,7 @@
 // consoleUI.cpp
 // Implements the screens of the game and the surgery loop.
 // Messages shown to the player are bilingual: "English 中文".
+// Talks to: main.cpp (calls us), Surgery (decides the rules), inputUtil (safe input), glossary.
 
 #include "consoleUI.h"
 #include "inputUtil.h"
@@ -14,15 +15,15 @@
 
 using namespace std;
 
-// =====================================================================
-// Small helpers
-// =====================================================================
+// Small helper
 
+// Prints a divider line between parts of a screen. `static` = only this file can use it.
 static void printLine() {
     cout << "------------------------------------------------------------\n";
 }
 
 // prints text and indents every new line, so the Chinese line sits under the English one
+// Used by most screens below; `const string&` passes the text without copying it.
 static void printIndented(const string& text, const string& indent) {
     for (char c : text) {
         cout << c;
@@ -33,10 +34,9 @@ static void printIndented(const string& text, const string& indent) {
     cout << "\n";
 }
 
-// =====================================================================
 // Menu screens
-// =====================================================================
 
+// Title screen, shown once when the game starts. Called by main().
 void showWelcome() {
     cout << "\n============================================================\n";
     cout << "            BioSim OR 生醫手術模擬器\n";
@@ -46,6 +46,8 @@ void showWelcome() {
     cout << "你是主刀醫師。仔細閱讀每個步驟，做出正確選擇，讓病人平安度過手術。\n";
 }
 
+// Main menu with the "surgeries completed" counter (static Patient::getTotal()).
+// Called by main() at the start of every loop of the do/while menu.
 void showMenu() {
     cout << "\n========== MAIN MENU 主選單 ==========\n";
     cout << "Surgeries completed 已完成手術: " << Patient::getTotal() << "\n\n";
@@ -55,14 +57,15 @@ void showMenu() {
     cout << "Choose: ";
 }
 
+// Goodbye message when the player picks [3] Exit. Called by main().
 void showGoodbye() {
     cout << "\nThank you for playing BioSim OR! 感謝遊玩 BioSim OR！\n";
 }
 
-// =====================================================================
 // Surgery screens
-// =====================================================================
 
+// Pre-op briefing: patient, complaint, tips and the 5-step map. Called by playSurgery().
+// `const Surgery&` = reads the surgery without copying or changing it.
 void showBriefing(const Surgery& s) {
     const CaseInfo& info = s.getInfo();
 
@@ -83,6 +86,8 @@ void showBriefing(const Surgery& s) {
     }
 }
 
+// Operating room screen: vitals monitor, "Step n/5", the question and its 3 choices.
+// Called by playSurgery() before every answer.
 void showStep(const Surgery& s) {
     const SurgeryStep& step = s.currentStep();
 
@@ -110,6 +115,8 @@ void showStep(const Surgery& s) {
     cout << "\nChoose 1-3, H = hint 提示, G = glossary 術語表: ";
 }
 
+// Shows the result of an answer: CORRECT / MISTAKE / FATAL, the feedback and any complication.
+// Called by playSurgery() right after submit(); reads the StepResult that Surgery sent back.
 void showFeedback(const StepResult& result) {
     cout << "\n";
     printLine();
@@ -139,6 +146,7 @@ void showFeedback(const StepResult& result) {
     printLine();
 }
 
+// Red alert screen when the patient dies, with the cause. Called by playSurgery().
 void showRedAlert(const Surgery& s) {
     cout << "\n\033[31m";                        // red text (if the terminal supports it)
     cout << "!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!\n";
@@ -149,6 +157,8 @@ void showRedAlert(const Surgery& s) {
     cout << "Cause 原因: " << s.getFailReason() << "\n";
 }
 
+// Post-op report: grade, mistakes, complications, final vitals and what to remember.
+// Called at the end of playSurgery(); not const, because finalize() updates the counter.
 void showSummary(Surgery& s) {
     s.finalize();                                // counts this surgery (only once)
 
@@ -185,11 +195,10 @@ void showSummary(Surgery& s) {
     waitEnter();
 }
 
-// =====================================================================
 // Reading the player's answer
-// =====================================================================
 
 // returns '1', '2', '3', 'h' or 'g', throws std::out_of_range for anything else
+// Called by playSurgery(); getValidInput<char>() from inputUtil checks the input first.
 char readChoice() {
     char c = getValidInput<char>();
     c = static_cast<char>(tolower(static_cast<unsigned char>(c)));
@@ -201,6 +210,7 @@ char readChoice() {
 }
 
 // returns 1, 2 or 3, throws std::out_of_range for any other number
+// Called by runHemostasis(); getValidInput<int>() from inputUtil checks the input first.
 int readHemoChoice() {
     int choice = getValidInput<int>();
     if (choice < 1 || choice > 3) {
@@ -209,9 +219,7 @@ int readHemoChoice() {
     return choice;
 }
 
-// =====================================================================
 // Running the game
-// =====================================================================
 
 // Emergency hemostasis. Calls itself again after every failed attempt (recursion).
 // Surgery allows at most 3 attempts, so this goes at most 3 levels deep.
@@ -251,6 +259,8 @@ bool runHemostasis(Surgery& s) {
     return runHemostasis(s);                     // try again (recursion)
 }
 
+// The game loop: briefing, then while (!s.isOver()): show step -> read key -> submit -> feedback.
+// Called by main(). Bad input is caught (try/catch) and `continue` shows the step again.
 void playSurgery(Surgery& s) {
     s.begin();
     showBriefing(s);

@@ -1,7 +1,6 @@
 // main.cpp
-// The LOBBY of the game: shows the main menu, creates a random surgery with new,
-// hands it to ConsoleUI to play, and always deletes it afterwards.
-// main never touches the steps or the vital signs.
+// The lobby: shows the menu, creates a random surgery with new, lets ConsoleUI play it, then deletes it.
+// Talks to: consoleUI (screens + game loop), inputUtil (menu input), glossary, patient (random case).
 
 #ifdef _WIN32
 #include <windows.h>
@@ -17,6 +16,8 @@
 #include "patient.h"
 using namespace std;
 
+// Entry point: a do/while menu loop that runs until the player picks [3] Exit.
+// A Surgery* (base class pointer) holds either an InguinalHernia or an AMI_PCI (inheritance).
 int main() {
 #ifdef _WIN32
     // show Chinese text correctly, and allow colors (the red alert) in the Windows console
@@ -50,9 +51,9 @@ int main() {
 
         Surgery* s = nullptr;                      // declared outside the try, so delete always runs
 
-        switch (choice) {
+        switch (choice) {                          // 1 = surgery, 2 = glossary, 3 = exit
             case 1:
-                if (getRandomCaseNumber() == 1) {
+                if (getRandomCaseNumber() == 1) {      // random: 1 = hernia, 2 = PCI
                     s = new InguinalHernia();
                 }
                 else {
@@ -75,7 +76,7 @@ int main() {
 
         if (s != nullptr) {
             try {
-                playSurgery(*s);
+                playSurgery(*s);                   // *s passes the surgery itself (by reference) to the game loop
             }
             catch (const exception& e) {
                 cout << "\n" << e.what() << "\n";

@@ -1,17 +1,12 @@
-// surgery.h
-// The Surgery module is the RULEBOOK of the game.
-// It decides what happens when the player picks an option, but it never prints
-// or reads anything (ConsoleUI does that). The only exception is the destructor,
-// which prints a cleanup message (Bingo: Constructor & Destructor).
-//
-// Surgery is an abstract base class. The two real surgeries, InguinalHernia and
-// AMI_PCI, inherit from it (Bingo bonus: inheritance + virtual).
-
+// The Surgery module serves as the RULEBOOK for the game.
+// Function: Implements the rules and logic for conducting surgeries.
+// It manages the patient's vital signs, tracks the current step in the surgery,
+// and determines the outcome based on the player's choices.
 #pragma once
 
 #include <string>
 #include <vector>
-#include "patient.h"       // Patient (Iris)
+#include "patient.h"       // Patient 
 #include "surgeryStep.h"   // Severity, Option, CaseInfo, SurgeryStep and the step data
 
 // What happened after the player answered a step

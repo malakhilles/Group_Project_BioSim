@@ -1,22 +1,14 @@
 // surgery.cpp
-// Implements the Surgery rulebook. No cout/cin here, except the destructor message.
-//
-// Messages shown to the player are bilingual: "English 中文".
-//
-// The life of one surgery:
-//   new InguinalHernia()       -> constructor stores the patient, case info and the 5 steps
-//   begin()                    -> points `current` at step 1
-//   while (!isOver()):
-//       currentStep()          -> ConsoleUI shows the step
-//       submit(idx)            -> the rules decide what happens
-//       hemostasisAttempt(c)   -> only when submit() said needsHemostasis
-//   grade(), finalize()        -> post-op report, surgery counter +1
-//   delete s                   -> virtual destructor prints "[OR] cleanup complete"
+// The rulebook: decides what each choice does. No cout/cin, except the destructor message.
+// Life of a surgery: new -> begin() -> submit() each step (+ hemostasisAttempt() if bleeding) -> grade() -> delete.
+// Talks to: ConsoleUI (calls us), Patient -> vitalSigns (we change them), surgeryStep (the 5 steps).
 
 #include "surgery.h"        // also brings in surgeryStep.h: buildHerniaSteps(), herniaCase(), ...
 #include <iostream>
 #include <stdexcept>
 
+// Constructor: creates the Patient and stores the case info and the 5 steps (initializer list).
+// Called by the InguinalHernia / AMI_PCI constructors when main.cpp does `new`.
 Surgery::Surgery(const CaseInfo& caseInfo, const std::vector<SurgeryStep>& caseSteps)
     : patient(caseInfo.name, caseInfo.age, caseInfo.complaint),
       info(caseInfo),
@@ -30,10 +22,12 @@ Surgery::Surgery(const CaseInfo& caseInfo, const std::vector<SurgeryStep>& caseS
 }
 
 
+// Virtual destructor: runs on `delete s` in main.cpp, and cleans up the right child class.
 Surgery::~Surgery() {
     std::cout << "[OR] cleanup complete\n";
 }
 
+// Points `current` at step 1 and `endPtr` one past the last step. Called by playSurgery().
 void Surgery::begin() {
     if (steps.empty()) {
         throw std::logic_error("Surgery has no steps");
@@ -43,6 +37,7 @@ void Surgery::begin() {
 }
 
 // Pointer dereference gives the current step. ConsoleUI shows it to the player.
+// Called by showStep() and takeHint(); throws logic_error if there is no step.
 const SurgeryStep& Surgery::currentStep() const {
     if (current == nullptr || current == endPtr) {
         throw std::logic_error("There is no current step");
@@ -51,6 +46,7 @@ const SurgeryStep& Surgery::currentStep() const {
 }
 
 // Pointer subtraction gives the index of the current step (Bingo: pointers)
+// Returns 1..5 for "Step 2/5" in showStep() (0 before begin()).
 int Surgery::stepNumber() const {
     if (current == nullptr) {
         return 0;
@@ -58,15 +54,19 @@ int Surgery::stepNumber() const {
     return static_cast<int>(current - steps.data()) + 1;
 }
 
+// Number of steps (5), for "Step 2/5" in showStep().
 int Surgery::stepCount() const {
     return static_cast<int>(steps.size());
 }
 
 
+// True if the patient still has hints left. Checked when the player presses H.
 bool Surgery::hasHint() const {
     return patient.getHintsLeft() > 0;
 }
 
+// Uses one hint and returns the current step's hint text ("" if none left).
+// Called by playSurgery() when the player presses H. A hint is not a mistake.
 std::string Surgery::takeHint() {
     // STEP 1: no hints left -> return "". Asking for a hint is NOT an error,
     //         so recordError is not called.
@@ -94,8 +94,8 @@ bool Surgery::checkFatal() {
     return false;
 }
 
-// The heart of the game. ConsoleUI calls this once per answer.
-// idx is 0, 1 or 2 (ConsoleUI already turned '1'..'3' into 0..2).
+// The heart of the game: judges the picked option by its severity and returns a StepResult.
+// ConsoleUI calls this once per answer; idx is 0, 1 or 2 (ConsoleUI turned '1'..'3' into 0..2).
 StepResult Surgery::submit(int idx) {
     StepResult result{OUT_CORRECT, nullptr, false};
 
@@ -197,6 +197,7 @@ HemoOutcome Surgery::hemostasisAttempt(int choice) {
     return HEMO_AGAIN;
 }
 
+// Which hemostasis try this is (1..3, 0 = not bleeding), for "attempt 2/3" on screen.
 int Surgery::hemoAttemptNumber() const {
     return hemoAttempt;
 }
@@ -211,14 +212,18 @@ bool Surgery::isOver() const {
     return failed || (current != nullptr && current == endPtr);
 }
 
+// True if the patient died. Used by playSurgery() and showSummary().
 bool Surgery::isFailed() const {
     return failed;
 }
 
+// Why the patient died, shown by showRedAlert().
 const std::string& Surgery::getFailReason() const {
     return failReason;
 }
 
+// Final grade: F = died, S = no errors and blood loss under 100 mL,
+// A = no moderate errors, at most 1 error and vitals not in warning, B = the rest.
 char Surgery::grade() const {
     const vitalSigns& v = patient.getVitals();
 
@@ -235,6 +240,7 @@ char Surgery::grade() const {
 }
 
 // Counts the surgery exactly once, even if ConsoleUI calls finalize() twice
+// Called by showSummary(); adds 1 to the menu's "surgeries completed" counter.
 void Surgery::finalize() {
     if (counted) {
         return;
@@ -247,10 +253,12 @@ void Surgery::finalize() {
 // Read-only access for ConsoleUI
 // =====================================================================
 
+// Read-only access to the patient (vitals, hints, errors) for ConsoleUI's screens.
 const Patient& Surgery::getPatient() const {
     return patient;
 }
 
+// Read-only access to the case info (name, age, complaint, tips) for ConsoleUI's screens.
 const CaseInfo& Surgery::getInfo() const {
     return info;
 }
@@ -261,18 +269,22 @@ const CaseInfo& Surgery::getInfo() const {
 // They pass their data UP to the base constructor. They do not call a virtual
 // function from inside Surgery's constructor, because that does not work in C++.
 
+// Builds the hernia surgery: hands its case info and 5 steps up to the Surgery constructor.
 InguinalHernia::InguinalHernia()
     : Surgery(herniaCase(), buildHerniaSteps()) {
 }
 
+// Overrides the pure virtual title(), so InguinalHernia is a real (not abstract) class.
 std::string InguinalHernia::title() const {
     return "Inguinal Hernia Repair";
 }
 
+// Builds the PCI surgery: hands its case info and 5 steps up to the Surgery constructor.
 AMI_PCI::AMI_PCI()
     : Surgery(pciCase(), buildPCISteps()) {
 }
 
+// Overrides the pure virtual title(), so AMI_PCI is a real (not abstract) class.
 std::string AMI_PCI::title() const {
     return "AMI - PCI";
 }

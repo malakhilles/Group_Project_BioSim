@@ -59,7 +59,7 @@ const Option* SurgeryStep::findCorrectOption() const {
     for (int i = 0; i < NUM_OPTIONS; ++i) {
         if ((ptr + i)->severity == CORRECT) {
             found = (ptr + i);
-            break;   // 找到正確選項就立刻跳出迴圈
+            break;   // 找到正確選項就跳出迴圈
         }
     }
     return found;
@@ -150,9 +150,9 @@ static Option makeOption(const string& text, Severity severity, VitalDelta delta
     return opt;
 }
 
-// =====================================================================
-// 病例一：INGUINAL HERNIA (步驟 H1 ~ H5)
-// =====================================================================
+
+// 病例一： INGUINAL HERNIA (步驟 H1 ~ H5)
+
 
 vector<SurgeryStep> buildHerniaSteps() {
     vector<SurgeryStep> steps;
